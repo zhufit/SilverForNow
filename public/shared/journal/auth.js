@@ -57,7 +57,7 @@
   window.journalAuth={require:requireAuth,valid:()=>expires>Date.now(),status};
   // Intercept before the journal's click, focus and drag handlers can mutate data.
   document.addEventListener('pointerdown',e=>{
-    const field=e.target.closest('.title,.item-details');if(!field||expires>Date.now())return;
+    const field=e.target.closest('.title,.item-details');if(!field||expires>Date.now()||e.pointerType==='touch')return;
     e.preventDefault();e.stopImmediatePropagation();requireAuth().then(ok=>{if(ok&&field.isConnected)field.focus()});
   },true);
   document.addEventListener('focusin',e=>{

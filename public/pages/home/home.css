@@ -65,3 +65,7 @@
 /* Fade the protective layers into the page instead of ending at a hard edge. */
 .home-cover-copy::before{inset:-110px -80px;background:radial-gradient(ellipse closest-side,#f1eee6f7 10%,#f1eee6e8 34%,#f1eee6a8 60%,#f1eee638 82%,#f1eee600 100%)}
 @media(max-width:600px){.home-cover-copy::before{inset:-95px -55px}}
+
+/* Hold the strip until its three illustrations have decoded. */
+.film-background{transition:opacity .3s ease}.film-pending .film-background{opacity:0}.film-pending .film-track{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.film-background{transition:none}}

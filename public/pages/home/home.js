@@ -29,16 +29,13 @@ function bindLifeProgress(cover){
   const cover=document.getElementById('home-cover');
   if(cover){
     bindLifeProgress(cover);
-    const image=cover.querySelector('.home-cover-art');
-    if(image.complete&&image.naturalWidth){cover.classList.add('cover-ready','cover-cached')}
-    else{
-      const loader=document.createElement('span');loader.className='cover-loader';loader.setAttribute('role','status');loader.setAttribute('aria-label','封面加载中');
-      cover.append(loader);cover.classList.add('cover-loading');let settled=false;
-      function reveal(){if(settled)return;settled=true;cover.classList.remove('cover-loading');cover.classList.add('cover-ready');loader.remove()}
-      function loaded(){if(image.decode)image.decode().then(reveal,reveal);else reveal()}
-      image.addEventListener('load',loaded,{once:true});image.addEventListener('error',reveal,{once:true});
-      if(image.complete){if(image.naturalWidth)loaded();else reveal()}
-    }
+    const images=[...cover.querySelectorAll('.film-image')];
+    const unique=[...new Map(images.map(image=>[image.src,image])).values()];
+    const ready=image=>new Promise(resolve=>{
+      const done=()=>{if(image.naturalWidth&&image.decode)image.decode().then(resolve,resolve);else resolve()};
+      if(image.complete)done();else{image.addEventListener('load',done,{once:true});image.addEventListener('error',resolve,{once:true})}
+    });
+    Promise.all(unique.map(ready)).then(()=>document.documentElement.classList.remove('film-pending'));
   }
   if(cover&&window.parent===window&&'serviceWorker' in navigator&&location.protocol!=='file:'){
     const register=()=>navigator.serviceWorker.register(new URL('sw.js',base)).catch(()=>{});

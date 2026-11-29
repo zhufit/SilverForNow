@@ -24,6 +24,7 @@ function bindDrag(text,row,lane,item){
     tracking=true;startX=x;startY=lastY=y;
     timer=setTimeout(()=>{
       if(!tracking)return;
+      if(window.journalAuth&&!window.journalAuth.valid()){tracking=false;suppressClick=true;window.journalAuth.require();return}
       active=true;suppressClick=true;text.blur();text.readOnly=true;
       const rect=row.getBoundingClientRect();offsetY=startY-rect.top;targetIndex=[...list().children].indexOf(row);
       ghost=row.cloneNode(true);ghost.classList.add('drag-ghost');ghost.setAttribute('aria-hidden','true');ghost.querySelectorAll('button,textarea').forEach(el=>el.tabIndex=-1);
@@ -77,7 +78,7 @@ function bindDrag(text,row,lane,item){
     if(touchId===null)return;
     if(![...e.changedTouches].some(t=>t.identifier===touchId))return;
     e.preventDefault();
-    const edit=!active&&!touchScrolling;
+    const edit=tracking&&!active&&!touchScrolling;
     touchId=null;finish(true);
     if(edit){text.focus();text.setSelectionRange(text.value.length,text.value.length)}
   },{passive:false});

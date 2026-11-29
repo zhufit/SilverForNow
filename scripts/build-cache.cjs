@@ -6,7 +6,7 @@ function collect(directory=''){
  for(const entry of fs.readdirSync(path.join(root,directory),{withFileTypes:true})){
   const file=path.posix.join(directory,entry.name);
   if(entry.isDirectory())collect(file);
-  else if(/\.(?:js|css|svg|webp|png)$/.test(file)&&!['sw.js','shared/precache.js'].includes(file))assets.push('./'+file);
+  else if(/\.(?:js|css|svg|webp|png)$/.test(file)&&!['sw.js','shared/precache.js','pages/home/assets/home-cats-moving.png','pages/home/assets/home-cats-beijing.png'].includes(file))assets.push('./'+file);
  }
 }
 collect();
