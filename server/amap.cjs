@@ -1,10 +1,10 @@
 const {normalize,embed}=require('../public/shared/map/amap-link.js');
 const hosts=new Set(['surl.amap.com','uri.amap.com','www.amap.com','amap.com','m.amap.com','ditu.amap.com']);
-async function resolveMap(value,request=fetch){
+async function resolveDetails(value,request=fetch){
   let current=normalize(value);
   if(!current)throw Error('请使用有效的高德地点链接');
   for(let hop=0;hop<6;hop++){
-    const direct=embed(current);if(direct)return direct;
+    const direct=embed(current);if(direct)return {url:direct,source:current};
     const url=new URL(current);
     if(!hosts.has(url.hostname))throw Error('此链接暂不支持解析，请复制高德地点详情页链接');
     url.protocol='https:';
@@ -17,4 +17,5 @@ async function resolveMap(value,request=fetch){
   }
   throw Error('未能识别地点，请换用高德地点详情页链接（含地点 ID 或坐标）');
 }
-module.exports={resolveMap};
+async function resolveMap(value,request=fetch){return (await resolveDetails(value,request)).url}
+module.exports={resolveMap,resolveDetails};

@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
 const amapLinks=require('../public/shared/map/amap-link.js');
-const {resolveMap}=require('./amap.cjs');
+const {resolveDetails}=require('./amap.cjs');
 const root=path.resolve(__dirname,'..');
 const envFile=path.join(root,'.env');
 if(fs.existsSync(envFile))process.loadEnvFile(envFile);
@@ -72,7 +72,7 @@ const server=http.createServer(async(req,res)=>{
       if(url.pathname==='/api/auth-status'&&req.method==='GET')return json(res,200,{authenticated:Boolean(expires),expires,configured:/^\d{6}$/.test(password||'')});
       if(req.method!=='GET'&&!expires)return json(res,401,{error:'login required'});
       if(url.pathname==='/api/amap-resolve'&&req.method==='GET'){
-        try{return json(res,200,{url:await resolveMap(url.searchParams.get('url'))})}
+        try{return json(res,200,await resolveDetails(url.searchParams.get('url')))}
         catch(error){return json(res,422,{error:error.name==='TimeoutError'?'高德链接解析超时，请稍后重试':error.message})}
       }
       const journal=journals.get(url.pathname);

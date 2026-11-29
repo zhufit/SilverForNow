@@ -4,3 +4,11 @@ for(const url of ['https://surl.amap.com/abc123','https://www.amap.com/place/B00
 assert.equal(normalize(' https://amap.com/ '),'https://amap.com/');
 for(const url of [undefined,null,{},'','javascript:alert(1)','https://amap.com.evil.test/','https://evilamap.com/','https://amap.com@evil.test/','https://user@amap.com/','https://amap.com:444/','https://example.com/','高德分享 https://amap.com/','https://amap.com/'+ 'x'.repeat(2048)])assert.equal(normalize(url),'');
 console.log('PASS: official Amap links accepted; unsafe, unrelated and malformed links rejected');
+const {route}=require('../public/shared/map/amap-link.js');
+const shared='https://www.amap.com/?p=B000A8UIN8,39.917839,116.397029,故宫博物院';
+const destination=new URL(route(shared));
+assert.equal(destination.origin+destination.pathname,'https://uri.amap.com/navigation');
+assert.equal(destination.searchParams.get('to'),'116.397029,39.917839,故宫博物院');
+assert.equal(new URL(route('https://uri.amap.com/marker?position=116.4,39.9','目的地')).searchParams.get('to'),'116.4,39.9,目的地');
+assert.equal(route('https://www.amap.com/place/B000A123'),'');
+assert.equal(route('https://uri.amap.com/marker?position=999,40'),'');

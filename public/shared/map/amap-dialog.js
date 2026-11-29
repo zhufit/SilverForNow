@@ -1,5 +1,5 @@
 (() => {
-  let dialog,frame,status,controller,opener,editor,input,editButton,currentUrl,persist;
+  let dialog,frame,status,controller,opener,editor,input,editButton,currentUrl,persist,routeButton,routeUrl,currentTitle;
   const pencil='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
   function message(text){status.textContent=text;status.hidden=!text;dialog.querySelector('.amap-toolbar').classList.toggle('has-message',Boolean(text))}
   let closeTimer=0,closing=false,navigationState;
@@ -30,19 +30,20 @@
   }
   async function loadMap(){
     controller?.abort();controller=new AbortController();const requestController=controller;
-    frame.hidden=true;frame.removeAttribute('src');dialog.classList.remove('has-map');
+    frame.hidden=true;frame.removeAttribute('src');dialog.classList.remove('has-map');routeUrl='';routeButton.disabled=true;
     const value=currentUrl;
     if(!value){message('');editing(true,false);return}
     message('正在加载…');
     try{
-      let src=window.amapLinks.embed(value);
+      let src=window.amapLinks.embed(value),source=value;
       if(!src){
         const endpoint=new URL('./api/amap-resolve',document.baseURI);endpoint.searchParams.set('url',value);
         const response=await fetch(endpoint,{signal:controller.signal,cache:'no-store'});
-        const result=await response.json();if(!response.ok)throw Error(result.error||'地点解析失败');src=result.url;
+        const result=await response.json();if(!response.ok)throw Error(result.error||'地点解析失败');src=result.url;source=result.source||value;
       }
       if(requestController.signal.aborted)return;
       const safe=window.amapLinks.embed(src);if(!safe)throw Error('未能识别地点地图');
+      routeUrl=window.amapLinks.route(source,currentTitle);routeButton.disabled=false;
       frame.src=safe;frame.hidden=false;dialog.classList.add('has-map');message('');
     }catch(error){if(!requestController.signal.aborted)message(error.message==='Failed to fetch'?'网络连接失败，请稍后重试。':error.message)}
   }
@@ -53,6 +54,7 @@
       const heading=document.createElement('h2');
       editButton=document.createElement('button');editButton.type='button';editButton.className='amap-icon';editButton.innerHTML=pencil;editButton.title='修改地点';editButton.setAttribute('aria-label','修改地点');editButton.setAttribute('aria-controls','amap-editor');
       editButton.onclick=()=>editing(editor.hidden);
+      routeButton=document.createElement('button');routeButton.type='button';routeButton.className='amap-route';routeButton.textContent='路线';routeButton.disabled=true;routeButton.onclick=()=>{if(routeUrl)window.open(routeUrl,'_blank','noopener,noreferrer');else message('此链接不含坐标，请点击地图上方的蓝色路线箭头，或更换包含坐标的分享链接。')};
       const close=document.createElement('button');close.type='button';close.className='amap-icon';close.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';close.setAttribute('aria-label','关闭地图');close.title='关闭';close.autofocus=true;close.onclick=closeAnimated;
       editor=document.createElement('form');editor.id='amap-editor';editor.className='amap-editor';editor.hidden=true;editor.noValidate=true;
       input=document.createElement('input');input.type='url';input.maxLength=2048;input.placeholder='粘贴高德地点链接';input.setAttribute('aria-label','高德地点链接，清空后保存可移除');input.autocomplete='off';
@@ -67,11 +69,11 @@
       status=document.createElement('p');status.setAttribute('role','status');status.hidden=true;
       frame=document.createElement('iframe');frame.title='事项地点高德地图';frame.referrerPolicy='strict-origin-when-cross-origin';
       const toolbar=document.createElement('div');toolbar.className='amap-toolbar';
-      header.append(heading,editButton,close);toolbar.append(header,editor,status);dialog.append(frame,toolbar);document.body.append(dialog);
+      header.append(heading,routeButton,editButton,close);toolbar.append(header,editor,status);dialog.append(frame,toolbar);document.body.append(dialog);
       dialog.addEventListener('close',()=>{closing=false;clearTimeout(closeTimer);dialog.classList.remove('is-closing');controller?.abort();frame.removeAttribute('src');document.body.classList.remove('amap-open');restoreNavigation();opener?.focus()});
       dialog.addEventListener('cancel',event=>{event.preventDefault();closeAnimated()});
     }
-    currentUrl=url||'';persist=onSave||(()=>{});opener=button;clearTimeout(closeTimer);closing=false;dialog.classList.remove('is-closing');
+    currentTitle=title||'目的地';currentUrl=url||'';persist=onSave||(()=>{});opener=button;clearTimeout(closeTimer);closing=false;dialog.classList.remove('is-closing');
     dialog.querySelector('h2').textContent=title||'高德地图';
     editing(false);if(!dialog.open)dialog.showModal();hideNavigation();document.body.classList.add('amap-open');loadMap();
   }};
