@@ -1,5 +1,5 @@
 (() => {
-  let dialog,frame,status,controller,opener,editor,input,editButton,currentUrl,persist,routeButton,routeUrl,currentTitle;
+  let dialog,frame,status,controller,opener,editor,input,editButton,currentUrl,persist,routeButton,routeUrl,mobileRouteUrl,currentTitle;
   const pencil='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
   function message(text){status.textContent=text;status.hidden=!text;dialog.querySelector('.amap-toolbar').classList.toggle('has-message',Boolean(text))}
   let closeTimer=0,closing=false,navigationState;
@@ -30,7 +30,7 @@
   }
   async function loadMap(){
     controller?.abort();controller=new AbortController();const requestController=controller;
-    frame.hidden=true;frame.removeAttribute('src');dialog.classList.remove('has-map');routeUrl='';routeButton.disabled=true;
+    frame.hidden=true;frame.removeAttribute('src');dialog.classList.remove('has-map');routeUrl='';mobileRouteUrl='';routeButton.disabled=true;
     const value=currentUrl;
     if(!value){message('');editing(true,false);return}
     message('正在加载…');
@@ -43,7 +43,7 @@
       }
       if(requestController.signal.aborted)return;
       const safe=window.amapLinks.embed(src);if(!safe)throw Error('未能识别地点地图');
-      routeUrl=window.amapLinks.route(source,currentTitle);routeButton.disabled=false;
+      routeUrl=window.amapLinks.route(source,currentTitle);mobileRouteUrl=window.amapLinks.mobileRoute(source,currentTitle);routeButton.disabled=false;
       frame.src=safe;frame.hidden=false;dialog.classList.add('has-map');message('');
     }catch(error){if(!requestController.signal.aborted)message(error.message==='Failed to fetch'?'网络连接失败，请稍后重试。':error.message)}
   }
@@ -54,7 +54,21 @@
       const heading=document.createElement('h2');
       editButton=document.createElement('button');editButton.type='button';editButton.className='amap-icon';editButton.innerHTML=pencil;editButton.title='修改地点';editButton.setAttribute('aria-label','修改地点');editButton.setAttribute('aria-controls','amap-editor');
       editButton.onclick=()=>editing(editor.hidden);
-      routeButton=document.createElement('button');routeButton.type='button';routeButton.className='amap-route';routeButton.textContent='路线';routeButton.disabled=true;routeButton.onclick=()=>{if(routeUrl)window.open(routeUrl,'_blank','noopener,noreferrer');else message('此链接不含坐标，请点击地图上方的蓝色路线箭头，或更换包含坐标的分享链接。')};
+      routeButton=document.createElement('button');routeButton.type='button';routeButton.className='amap-route';routeButton.textContent='路线';routeButton.disabled=true;routeButton.onclick=()=>{
+        if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1){
+          if(mobileRouteUrl){message('正在打开高德地图，请确保已安装 App。');location.href=mobileRouteUrl}
+          else message('此链接缺少目的地信息，请更换高德地点分享链接。');
+          return;
+        }
+        if(!routeUrl){message('此链接不含坐标，请更换包含坐标的高德分享链接。');return}
+        if(!navigator.geolocation){message('当前浏览器无法定位，请使用 HTTPS 访问并允许位置权限。');return}
+        const destination=routeUrl;const popup=window.open('','_blank');if(!popup){message('请允许浏览器打开新窗口后重试。');return}
+        popup.opener=null;popup.document.title='正在获取位置';popup.document.body.textContent='正在获取当前位置，请允许浏览器定位…';
+        navigator.geolocation.getCurrentPosition(position=>{
+          const [lng,lat]=window.amapLinks.amapPosition(position.coords.longitude,position.coords.latitude);
+          const target=new URL(destination);target.searchParams.set('from',[lng.toFixed(6),lat.toFixed(6),'当前位置'].join(','));popup.location.href=target.href;
+        },()=>{popup.close();message('无法获取当前位置，请在 HTTPS 页面允许定位后重试。')},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+      };
       const close=document.createElement('button');close.type='button';close.className='amap-icon';close.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';close.setAttribute('aria-label','关闭地图');close.title='关闭';close.autofocus=true;close.onclick=closeAnimated;
       editor=document.createElement('form');editor.id='amap-editor';editor.className='amap-editor';editor.hidden=true;editor.noValidate=true;
       input=document.createElement('input');input.type='url';input.maxLength=2048;input.placeholder='粘贴高德地点链接';input.setAttribute('aria-label','高德地点链接，清空后保存可移除');input.autocomplete='off';

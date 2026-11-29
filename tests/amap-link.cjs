@@ -12,3 +12,11 @@ assert.equal(destination.searchParams.get('to'),'116.397029,39.917839,故宫博�
 assert.equal(new URL(route('https://uri.amap.com/marker?position=116.4,39.9','目的地')).searchParams.get('to'),'116.4,39.9,目的地');
 assert.equal(route('https://www.amap.com/place/B000A123'),'');
 assert.equal(route('https://uri.amap.com/marker?position=999,40'),'');
+
+const {mobileRoute,amapPosition}=require('../public/shared/map/amap-link.js');
+const app=new URL(mobileRoute(shared));
+assert.equal(app.protocol,'amapuri:');assert.equal(app.searchParams.get('did'),'B000A8UIN8');
+assert.equal(app.searchParams.get('dlon'),'116.397029');assert.equal(app.searchParams.get('dlat'),'39.917839');
+assert.equal(new URL(mobileRoute('https://www.amap.com/place/B000A123')).searchParams.get('did'),'B000A123');
+const [lng,lat]=amapPosition(116.397,39.908);assert.ok(lng>116.402&&lng<116.404&&lat>39.908&&lat<39.911);
+assert.deepEqual(amapPosition(-73.9,40.7),[-73.9,40.7]);
