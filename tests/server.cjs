@@ -22,6 +22,7 @@ async function run(){
    const mobileAsset=cover.match(/pages\/home\/assets\/home-cover-mobile\.[a-f0-9]{10}\.webp/)[0];
    assert.match(cover,/<source media="\(max-width: 600px\)" srcset="pages\/home\/assets\/home-cover-mobile\./);
    const chapter=await fetch(origin+'/beijing/');assert.equal(chapter.status,200);
+   for(const asset of ['palace-gate-v3.png','palace-gate-mobile-v3.png']){const beijingCover=await fetch(origin+'/pages/beijing/'+asset);assert.equal(beijingCover.status,200);assert.equal(beijingCover.headers.get('content-type'),'image/png')}
    const html=await chapter.text();assert.match(html,/<base href="\.\.\/">/);assert.match(html,/id="food"/);assert.match(html,/navigation.js/);
    const redirect=await fetch(origin+'/beijing',{redirect:'manual'});assert.equal(redirect.headers.get('location'),prefix+'/beijing/');
    const moving=await fetch(origin+'/moving/');assert.equal(moving.status,200);

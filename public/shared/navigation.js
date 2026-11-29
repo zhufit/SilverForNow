@@ -16,6 +16,7 @@
     header.append(brand,nav);document.body.prepend(header);
     const select=active=>{
       links.forEach((link,i)=>{if(i===active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
+      header.dataset.chapter=new URL(pages[active].href).pathname.split('/').filter(Boolean).pop()||'home';
       header.style.color=active===0?'#526159':chapters[active-1].color||'#d8d0c3';
       document.title=active===0?'人生三万天':pages[active].title+'篇 · 人生三万天';
     };
