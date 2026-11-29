@@ -2,22 +2,37 @@
   let dialog,frame,status,controller,opener,editor,input,editButton,currentUrl,persist;
   const pencil='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
   function message(text){status.textContent=text;status.hidden=!text;dialog.querySelector('.amap-toolbar').classList.toggle('has-message',Boolean(text))}
-  let closeTimer=0,closing=false;
+  let closeTimer=0,closing=false,navigationState;
+  function hideNavigation(){
+    if(navigationState)return;
+    try{
+      const doc=window.parent===window?document:window.parent.document;
+      const header=doc.querySelector('.portal-header');if(!header)return;
+      navigationState={header,visibility:header.style.visibility,inert:header.inert,aria:header.getAttribute('aria-hidden')};
+      header.style.visibility='hidden';header.inert=true;header.setAttribute('aria-hidden','true');
+    }catch{}
+  }
+  function restoreNavigation(){
+    if(!navigationState)return;
+    const {header,visibility,inert,aria}=navigationState;navigationState=null;
+    header.style.visibility=visibility;header.inert=inert;
+    if(aria===null)header.removeAttribute('aria-hidden');else header.setAttribute('aria-hidden',aria);
+  }
   function closeAnimated(){
     if(!dialog?.open||closing)return;
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){dialog.close();return}
     closing=true;dialog.classList.add('is-closing');
     clearTimeout(closeTimer);closeTimer=setTimeout(()=>dialog.close(),220);
   }
-  function editing(open){
+  function editing(open,focus=true){
     editor.hidden=!open;dialog?.querySelector('.amap-toolbar')?.classList.toggle('is-editing',open);editButton.setAttribute('aria-expanded',String(open));
-    if(open){input.value=currentUrl||'';input.removeAttribute('aria-invalid');input.focus()}
+    if(open){input.value=currentUrl||'';input.removeAttribute('aria-invalid');if(focus)input.focus()}
   }
   async function loadMap(){
     controller?.abort();controller=new AbortController();const requestController=controller;
     frame.hidden=true;frame.removeAttribute('src');dialog.classList.remove('has-map');
     const value=currentUrl;
-    if(!value){message('');editing(true);return}
+    if(!value){message('');editing(true,false);return}
     message('正在加载…');
     try{
       let src=window.amapLinks.embed(value);
@@ -53,11 +68,11 @@
       frame=document.createElement('iframe');frame.title='事项地点高德地图';frame.referrerPolicy='strict-origin-when-cross-origin';
       const toolbar=document.createElement('div');toolbar.className='amap-toolbar';
       header.append(heading,editButton,close);toolbar.append(header,editor,status);dialog.append(frame,toolbar);document.body.append(dialog);
-      dialog.addEventListener('close',()=>{closing=false;clearTimeout(closeTimer);dialog.classList.remove('is-closing');controller?.abort();frame.removeAttribute('src');document.body.classList.remove('amap-open');opener?.focus()});
+      dialog.addEventListener('close',()=>{closing=false;clearTimeout(closeTimer);dialog.classList.remove('is-closing');controller?.abort();frame.removeAttribute('src');document.body.classList.remove('amap-open');restoreNavigation();opener?.focus()});
       dialog.addEventListener('cancel',event=>{event.preventDefault();closeAnimated()});
     }
     currentUrl=url||'';persist=onSave||(()=>{});opener=button;clearTimeout(closeTimer);closing=false;dialog.classList.remove('is-closing');
     dialog.querySelector('h2').textContent=title||'高德地图';
-    editing(false);if(!dialog.open)dialog.showModal();document.body.classList.add('amap-open');loadMap();
+    editing(false);if(!dialog.open)dialog.showModal();hideNavigation();document.body.classList.add('amap-open');loadMap();
   }};
 })();
