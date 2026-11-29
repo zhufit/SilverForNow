@@ -77,7 +77,6 @@ const server=http.createServer(async(req,res)=>{
       }
       const snapshotMatch=url.pathname.match(/^(\/api\/(?:journal|moving-journal))\/snapshot$/);
       if(snapshotMatch){
-        if(!expires)return json(res,401,{error:'login required'});
         const journal=journals.get(snapshotMatch[1]),file=journal.file+'.snapshot';
         if(req.method==='GET'){
           if(!fs.existsSync(file))return json(res,404,{error:'没有可恢复的快照'});

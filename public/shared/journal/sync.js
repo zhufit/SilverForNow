@@ -63,5 +63,20 @@
   retry.onclick=sync;addEventListener('online',sync);addEventListener('focus',()=>{if(!document.querySelector('input:focus,.title:focus,.item-details:focus,.calendar-popover,dialog[open]')&&!document.body.classList.contains('sorting'))sync()});
   setInterval(()=>{if(!document.hidden&&!document.querySelector('input:focus,textarea:focus,.calendar-popover,dialog[open]')&&!document.body.classList.contains('sorting'))sync()},30000);
   addEventListener('journal-authenticated',sync);
-  sync();
+  // Restore once on entry, before the initial synchronization can replace it.
+  async function initialRestore(){
+    busy=true;const version=edit;
+    try{
+      const response=await fetch(endpoint+'/snapshot',{cache:'no-store'});
+      if(response.status===404)return;
+      if(!response.ok)throw Error();
+      const result=await response.json();
+      if(!valid(result.data))throw Error();
+      if(edit!==version)return;
+      const position=scrollY;data=result.data;localSave();edit++;meta.dirty=true;persist();render();scrollTo({top:position,behavior:'instant'});
+      message.textContent='已恢复最近的快照';
+    }catch{message.textContent='快照恢复失败，保留当前内容'}
+    finally{busy=false;sync()}
+  }
+  initialRestore();
 })();

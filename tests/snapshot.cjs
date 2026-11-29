@@ -6,11 +6,12 @@ const child=spawn(process.execPath,['server/index.cjs'],{env:{...process.env,POR
  const login=await fetch(base+'login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:'123456'})});
  const cookie=login.headers.get('set-cookie').split(';')[0],headers={'Content-Type':'application/json',Cookie:cookie};
  const snap=base+'journal/snapshot',other=base+'moving-journal/snapshot';
- assert.equal((await fetch(snap)).status,401);
+ assert.equal((await fetch(snap)).status,404);
  assert.equal((await fetch(snap,{headers})).status,404);
  const data={food:[{title:'快照',done:false}],place:[]};
+ assert.equal((await fetch(snap,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({data})})).status,401);
  assert.equal((await fetch(snap,{method:'PUT',headers,body:JSON.stringify({data})})).status,200);
- assert.deepEqual((await (await fetch(snap,{headers})).json()).data,data);
+ assert.deepEqual((await (await fetch(snap)).json()).data,data);
  assert.equal((await fetch(other,{headers})).status,404);
  assert.equal((await fetch(snap,{method:'PUT',headers,body:JSON.stringify({data:{food:[{}],place:[]}})})).status,400);
  assert.deepEqual((await (await fetch(snap,{headers})).json()).data,data);
