@@ -8,7 +8,9 @@
   const bar=document.createElement('div');bar.className='sync-bar';
   const message=document.createElement('span');message.textContent='验证后可同步';message.setAttribute('role','status');
   const retry=document.createElement('button');retry.textContent='同步';retry.type='button';
-  bar.append(message,retry);document.getElementById('journey').append(bar);
+  const freeze=document.createElement('button');freeze.textContent='冻结';freeze.type='button';
+  const restore=document.createElement('button');restore.textContent='恢复';restore.type='button';
+  bar.append(message,retry,freeze,restore);document.getElementById('journey').append(bar);
   const persist=()=>{try{localStorage.setItem(metaKey,JSON.stringify(meta))}catch{message.textContent='本地存储不可用，请勿关闭页面'}};
   const localSave=save;
   save=function(){localSave();edit++;meta.dirty=true;persist();message.textContent=navigator.onLine?'修改待同步':'离线编辑中';clearTimeout(timer);timer=setTimeout(sync,700)};
@@ -37,6 +39,27 @@
     }catch{message.textContent=meta.dirty?'未连接服务器 · 修改保留在本机':'未连接服务器 · 使用本机内容'}
     finally{busy=false}
   }
+  async function snapshot(action){
+    if(busy||!window.journalAuth.valid()){message.textContent='请等待同步完成后重试';return}
+    busy=true;clearTimeout(timer);freeze.disabled=restore.disabled=true;
+    const version=edit;
+    try{
+      const options=action==='freeze'?{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({data})}:{cache:'no-store'};
+      const response=await fetch(endpoint+'/snapshot',options);
+      if(response.status===404)throw Error('还没有冻结的快照');
+      if(!response.ok)throw Error('操作失败，请稍后重试');
+      const result=await response.json();
+      if(action==='freeze')message.textContent='快照已保存';
+      else{
+        if(!valid(result.data))throw Error('快照数据无效');
+        if(edit!==version)throw Error('操作期间内容已修改，请重新恢复');
+        const position=scrollY;data=result.data;save();render();scrollTo({top:position,behavior:'instant'});
+        message.textContent='已恢复快照，正在同步';
+      }
+    }catch(error){message.textContent=error.message==='Failed to fetch'?'无法连接服务器，快照操作未完成':error.message}
+    finally{busy=false;freeze.disabled=restore.disabled=false;if(meta.dirty)timer=setTimeout(sync,700)}
+  }
+  freeze.onclick=()=>snapshot('freeze');restore.onclick=()=>snapshot('restore');
   retry.onclick=sync;addEventListener('online',sync);addEventListener('focus',()=>{if(!document.querySelector('input:focus,.title:focus,.item-details:focus,.calendar-popover,dialog[open]')&&!document.body.classList.contains('sorting'))sync()});
   setInterval(()=>{if(!document.hidden&&!document.querySelector('input:focus,textarea:focus,.calendar-popover,dialog[open]')&&!document.body.classList.contains('sorting'))sync()},30000);
   addEventListener('journal-authenticated',sync);

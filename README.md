@@ -93,3 +93,5 @@ AmapDialog.open({
 3. 修改 `docker/.env` 后重新执行上述命令，以重建读取新配置的容器。持久卷 `journal-data` 保留事项数据；避免执行 `docker compose down -v`。
 
 可用 `curl http://服务器地址/livenow/api/auth-status` 检查返回的 `configured` 是否为 `true`，再用设置的密码验证编辑功能。Compose 的 `env_file` 相对于 `docker/compose.yaml` 定位，显式的 `--env-file` 同时保证端口变量使用 `docker/.env`，无论从哪个目录执行。
+
+北京篇和搬家篇的同步栏提供“冻结”和“恢复”：冻结会将当前内容保存为该篇最近一份服务器快照，再次冻结会覆盖它；恢复会以快照替换当前内容并同步。操作需要登录且连接服务器，各篇快照互相独立。

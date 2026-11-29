@@ -220,6 +220,7 @@ body{font-family:Arial,"Noto Sans SC","Microsoft YaHei",sans-serif}
 body *{text-shadow:none!important}
 .actions button,.actions button:hover,.actions button:focus-visible,.actions button:active{background:transparent;box-shadow:none;border-radius:0}
 .sync-bar{max-width:960px;margin:18px auto 0;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;color:#ede5d2c9;font:12px/1.6 system-ui,sans-serif;text-shadow:0 1px 3px #252520}
+.sync-bar button:disabled{opacity:.5;cursor:default}
 .sync-bar button{border:0;border-bottom:1px solid #c6a46a80;padding:4px 2px;background:transparent;color:#ebcb8a;font:inherit;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.back-to-timeline,.back-to-timeline:before{transition:none}.back-to-timeline:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.scenic-layer,.card,.actions button,.card .title,.lane .add,.check:before{transition:none}.actions button:hover,.lane .add:hover{transform:none}}

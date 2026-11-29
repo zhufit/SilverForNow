@@ -75,6 +75,24 @@ const server=http.createServer(async(req,res)=>{
         try{return json(res,200,await resolveDetails(url.searchParams.get('url')))}
         catch(error){return json(res,422,{error:error.name==='TimeoutError'?'高德链接解析超时，请稍后重试':error.message})}
       }
+      const snapshotMatch=url.pathname.match(/^(\/api\/(?:journal|moving-journal))\/snapshot$/);
+      if(snapshotMatch){
+        if(!expires)return json(res,401,{error:'login required'});
+        const journal=journals.get(snapshotMatch[1]),file=journal.file+'.snapshot';
+        if(req.method==='GET'){
+          if(!fs.existsSync(file))return json(res,404,{error:'没有可恢复的快照'});
+          const snapshot=JSON.parse(fs.readFileSync(file,'utf8'));
+          if(!valid(snapshot.data))return json(res,500,{error:'快照数据无效'});
+          return json(res,200,snapshot);
+        }
+        if(req.method==='PUT'){
+          const body=await read(req);if(!valid(body.data))return json(res,400,{error:'invalid data'});
+          const snapshot={data:body.data,createdAt:new Date().toISOString()};
+          fs.writeFileSync(file+'.tmp',JSON.stringify(snapshot,null,2));fs.renameSync(file+'.tmp',file);
+          return json(res,200,{createdAt:snapshot.createdAt});
+        }
+        return json(res,405,{error:'method'});
+      }
       const journal=journals.get(url.pathname);
       if(journal&&req.method==='GET')return json(res,200,journal.state);
       if(journal&&req.method==='PUT'){
