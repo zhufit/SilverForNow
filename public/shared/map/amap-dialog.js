@@ -56,7 +56,13 @@
       editButton.onclick=()=>editing(editor.hidden);
       routeButton=document.createElement('button');routeButton.type='button';routeButton.className='amap-route';routeButton.textContent='路线';routeButton.disabled=true;routeButton.onclick=()=>{
         if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1){
-          if(mobileRouteUrl){message('正在打开高德地图，请确保已安装 App。');location.href=mobileRouteUrl}
+          if(/MicroMessenger/i.test(navigator.userAgent)){
+            if(routeUrl){
+              const target=new URL(routeUrl);target.searchParams.set('callnative','1');
+              message('微信可能阻止打开高德 App。请先打开路线页面，再通过右上角“在浏览器中打开”。 ');
+              const link=document.createElement('a');link.href=target.href;link.textContent='打开路线页面';link.target='_blank';link.rel='noopener noreferrer';status.append(link);
+            }else message('微信可能阻止打开高德 App。请通过右上角“在浏览器中打开”，再点击路线。');
+          }else if(mobileRouteUrl){message('正在打开高德地图，请确保已安装 App。');location.href=mobileRouteUrl}
           else message('此链接缺少目的地信息，请更换高德地点分享链接。');
           return;
         }

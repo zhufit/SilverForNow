@@ -37,3 +37,5 @@ body.amap-open{overflow:hidden}
 
 .amap-dialog .amap-route{flex-shrink:0;border:0;border-radius:10px;padding:7px 10px;background:rgba(71,119,115,.14);color:#305957;font:600 13px system-ui,sans-serif;cursor:pointer;pointer-events:auto}
 .amap-dialog .amap-route:disabled{opacity:.45;cursor:default}
+
+.amap-dialog p a{color:#225f8c;font-weight:600;pointer-events:auto}
