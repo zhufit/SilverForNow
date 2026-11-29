@@ -19,6 +19,25 @@ function valid(d){return d&&['food','place'].every(k=>Array.isArray(d[k])&&d[k].
 try{const saved=localStorage.getItem(key);if(saved){const parsed=JSON.parse(saved);if(!valid(parsed))throw Error();data=parsed}}catch{status.textContent='无法读取本地记录，请导入备份'}
 function save(){try{localStorage.setItem(key,JSON.stringify(data));status.textContent='已保存在此设备'}catch{status.textContent='保存失败，请导出备份'}count()}
 function count(){const all=[...data.food,...data.place];document.querySelector('#count').textContent=`${all.length} 份期待 · 已遇见 ${all.filter(x=>x.done).length} 份`}
+const deleteDialog=document.createElement('dialog');
+deleteDialog.className='delete-dialog';deleteDialog.setAttribute('aria-labelledby','delete-dialog-title');deleteDialog.setAttribute('aria-describedby','delete-dialog-description');
+deleteDialog.innerHTML='<h2 id="delete-dialog-title">删除事项？</h2><p id="delete-dialog-description">删除后无法恢复，确定要删除这个事项吗？</p><div class="delete-dialog-actions"><button type="button" class="delete-cancel">取消</button><button type="button" class="delete-confirm">删除</button></div>';
+document.body.append(deleteDialog);
+let pendingDelete=null,deleteOpener=null,deleteClosing=false;
+function closeDeleteDialog(confirmed=false){
+  if(!deleteDialog.open||deleteClosing)return;
+  deleteClosing=true;
+  const finish=()=>{deleteDialog.close();deleteDialog.classList.remove('is-closing');deleteClosing=false;const action=pendingDelete;pendingDelete=null;if(confirmed)action?.();else deleteOpener?.focus()};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
+  deleteDialog.classList.add('is-closing');setTimeout(finish,200);
+}
+deleteDialog.querySelector('.delete-cancel').onclick=()=>closeDeleteDialog();
+deleteDialog.querySelector('.delete-confirm').onclick=()=>closeDeleteDialog(true);
+deleteDialog.addEventListener('cancel',event=>{event.preventDefault();closeDeleteDialog()});
+function confirmDelete(row,lane,item,opener){
+  if(deleteDialog.open)return;
+  pendingDelete=()=>removeItem(row,lane,item);deleteOpener=opener;deleteDialog.showModal();deleteDialog.querySelector('.delete-cancel').focus();
+}
 function removeItem(row,lane,item){
   if(row.dataset.removing)return;
   row.dataset.removing='true';
@@ -58,6 +77,13 @@ function render(){
       const actions=document.createElement('div');actions.className='actions';
       const toggle=document.createElement('button');toggle.className='details-toggle';toggle.type='button';
       const details=document.createElement('textarea');details.className='item-details';details.rows=2;details.maxLength=4000;details.value=item.details||'';details.placeholder='添加详情';details.setAttribute('aria-label','事项详情');details.hidden=!expandedItems.has(item);
+      if(journalConfig.amapLinks){
+        const mapLink=document.createElement('button');mapLink.type='button';mapLink.className='map-toggle';mapLink.title='高德地图';
+        mapLink.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+        mapLink.setAttribute('aria-label','高德地图：查看或编辑此事项地点');
+        mapLink.onclick=()=>window.AmapDialog.open({title:item.title,url:item.amapUrl,opener:mapLink,onSave:url=>{if(url)item.amapUrl=url;else delete item.amapUrl;save()}});
+        actions.append(mapLink);
+      }
       function syncToggle(){const open=!details.hidden;toggle.textContent='▸';toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'收起详情':'展开详情')}
       syncToggle();toggle.onclick=()=>{
         metricsDirty=true;
@@ -67,7 +93,7 @@ function render(){
         syncToggle();
       };
       details.oninput=()=>{item.details=details.value;resizeTitle(details);save()};
-      const del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','删除事项');del.onclick=()=>removeItem(card,lane,item);
+      const del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','删除事项');del.onclick=()=>confirmDelete(card,lane,item,del);
       actions.append(toggle,del);card.append(top,actions,details);root.append(card);resizeTitle(title);if(!details.hidden)resizeTitle(details);
     });
   }

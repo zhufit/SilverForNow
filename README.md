@@ -44,6 +44,8 @@ data/                           # 本地运行时数据，不提交；Docker 使
 
 ## 页面与数据
 
+北京事项支持保存高德地点分享链接：点击“高德地图”，在同一弹框中粘贴完整的 `amap.com` 或其子域名链接并保存；保存后点击“高德地图”在当前页面弹层展示对应地点，电脑居中、手机接近全屏。含地点 ID 或坐标的链接直接转换为官方嵌入地图；分享短链接由服务端解析跳转，无法识别时在弹层中提示更换地点详情链接。点击弹框右上角铅笔图标可修改链接，清空并保存可移除。链接随事项保存到本机并同步到服务器，不自动读取或同步高德收藏夹；展示地图无需高德账号登录。
+
 高德收藏独立验证页：本地 `/map-test/`，Docker 部署 `/livenow/map-test/`（无末尾斜杠会自动跳转）。该页不加入正式 tab，使用完整高德网站 iframe 验证账号和收藏，未宣称兼容性通过。上线后请以 HTTPS 在电脑、iPhone/安卓的 Chrome 与微信内置浏览器中按页面步骤测试；登录跳转后需手动返回并重新加载地图。全部环境可在弹层内查看真实收藏后，才接入北京 tab。地图请求直接发往高德，本站不代理登录或读取收藏。
 
 - 首页：米白底、蓝灰猫与狸花白猫的扁平插画，标题为“人生三万天”。桌面与手机使用带内容指纹的透明 WebP，分别约 57 KB 和 30 KB。标题下显示日数和进度：以北京时间 2026年11月13日为第 9,765 天，按自然日递增，跨零点、重新打开及后台恢复时更新，进度条上限为 30,000 天。
@@ -57,7 +59,7 @@ data/                           # 本地运行时数据，不提交；Docker 使
 | 搬家 | `moving-journal-v1` / `moving-sync-v1` | `/api/moving-journal` | `moving-journal.json` |
 | 北京 | `beijing-journal-v1` / `beijing-sync-v1` | `/api/journal` | `journal.json` |
 
-接口支持 `/livenow` 前缀，旧章节路径下的 API 也继续可用。存储键、文件名及数据结构不变，已有数据无需迁移。设置 `DATA_DIR` 可指定数据目录，`HOST` 和 `PORT` 可指定监听地址，`APP_PASSWORD` 可启用原有密码校验。Docker 中继续将持久卷挂载到 `/app/data`。
+接口支持 `/livenow` 前缀，旧章节路径下的 API 也继续可用。存储键、文件名及数据结构不变，已有数据无需迁移。设置 `DATA_DIR` 可指定数据目录，`HOST` 和 `PORT` 可指定监听地址，在项目根目录的 `.env` 中设置 `APP_PASSWORD=六位数字`，才能新增、删除、修改和同步；本地 `npm start` 会自动读取该文件，系统环境变量优先；通过验证的浏览器在三天内无需再次输入密码。Docker Compose 从 `docker/.env` 将密码传入容器。查看内容无需密码；未配置密码或无法连接服务器时不能进行上述操作。Docker 中继续将持久卷挂载到 `/app/data`。
 
 ## 修改页面与新增 tab
 
@@ -68,3 +70,26 @@ data/                           # 本地运行时数据，不提交；Docker 使
 5. 运行语法检查与回归测试。Docker 自动复制 `public/` 和 `server/`，无需逐个维护新增资源文件名。
 
 修改搬家矢量插画后可运行 `npm run assets:moving`，生成桌面与手机插画：`cover*.svg` 为独立的打包启程封面，`room*.svg` 从该页配置生成首张房间背景。新增图片后运行 `npm run cache` 并更新 Service Worker 缓存版本。修改首页图片时使用新的内容指纹文件名，同时更新首页引用和离线清单；生成提示词见 `design/home/home-cats.prompt.md`。
+
+### 在其他章节使用地图
+
+地图弹框组件位于 `public/shared/map/`，与事项数据存储解耦。页面先引入 `shared/map/amap-dialog.css`，再依次引入 `shared/map/amap-link.js` 和 `shared/map/amap-dialog.js`。直接调用：
+
+```js
+AmapDialog.open({
+  title: '地点名称',
+  url: savedUrl, // 可为空
+  opener: button, // 关闭后恢复焦点
+  onSave(url) { /* 保存规范化链接；空字符串表示移除 */ }
+});
+```
+
+如果新章节复用事项模块，在章节配置中设置 `amapLinks: true` 并引入上述资源即可；事项模块负责保存 `amapUrl`。短链接解析仍依赖同源 `api/amap-resolve` 服务。
+
+### Docker 部署
+
+1. 将 `docker/.env.example` 复制为 `docker/.env`，设置 `APP_PASSWORD` 为六位数字；按需修改 `NGINX_PORT`。该文件包含密码，不要提交或公开。
+2. 在项目根目录执行 `docker compose --env-file docker/.env -f docker/compose.yaml up -d --build`。访问 `http://服务器地址/livenow/`（使用非 80 端口时带上端口）。
+3. 修改 `docker/.env` 后重新执行上述命令，以重建读取新配置的容器。持久卷 `journal-data` 保留事项数据；避免执行 `docker compose down -v`。
+
+可用 `curl http://服务器地址/livenow/api/auth-status` 检查返回的 `configured` 是否为 `true`，再用设置的密码验证编辑功能。Compose 的 `env_file` 相对于 `docker/compose.yaml` 定位，显式的 `--env-file` 同时保证端口变量使用 `docker/.env`，无论从哪个目录执行。

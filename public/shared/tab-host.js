@@ -1,7 +1,7 @@
 function bindTabSwipe(pages,index,view,host){
   let gesture=null;
   const controls='a,button,input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="slider"],.portal-header,.calendar-popover';
-  const blocked=()=>host.busy()||host.active()!==index||view.body.classList.contains('sorting')||view.querySelector('.calendar-popover')||view.activeElement?.matches('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
+  const blocked=()=>host.busy()||host.active()!==index||view.body.classList.contains('sorting')||view.querySelector('.calendar-popover,dialog[open]')||view.activeElement?.matches('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
   const cancel=()=>{if(gesture?.horizontal)host.release(false);gesture=null};
   view.addEventListener('touchstart',event=>{
     cancel();

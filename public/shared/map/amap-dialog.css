@@ -1,0 +1,36 @@
+body.amap-open{overflow:hidden}
+.amap-dialog{box-sizing:border-box;padding:0;border:0;border-radius:14px;width:min(960px,calc(100% - 32px));height:80vh;height:80dvh;max-width:none;max-height:94vh;max-height:94dvh;background:rgba(234,226,214,.18);color:#ebcb8a;overflow:hidden;isolation:isolate;box-shadow:0 12px 44px rgba(20,38,34,.18),0 0 0 1px rgba(255,255,255,.3)}
+.amap-dialog:not(.has-map){backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.amap-dialog[open]{display:block;animation:amap-enter .24s cubic-bezier(.22,1,.36,1) both}.amap-dialog.is-closing{animation:amap-exit .2s ease-in both}.amap-dialog.is-closing::backdrop{animation:amap-backdrop-exit .2s ease-in both}
+.amap-dialog::backdrop{background:rgba(26,29,25,.56);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.amap-dialog[open]::backdrop{animation:amap-backdrop-enter .28s ease-out both}
+.amap-dialog iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;border-radius:inherit;background:#eae2d6}
+.amap-toolbar{position:absolute;top:58px;left:8px;right:8px;width:auto;height:auto;min-height:44px;max-height:calc(100% - 76px);overflow:auto;z-index:1;padding:0 8px;box-sizing:border-box;background:linear-gradient(55deg,rgba(230,230,230,.4),rgba(167,233,240,.3));border:2px solid rgba(255,255,255,.92);border-radius:12px;backdrop-filter:blur(55px);-webkit-backdrop-filter:blur(55px);box-shadow:0 20px 40px rgba(31,104,126,.05);pointer-events:none}
+.amap-toolbar-row{display:flex;align-items:center;gap:2px;padding:4px 0;border:0;height:auto;min-height:40px;background:transparent}
+.amap-dialog h2{flex:1;margin:0;min-width:0;white-space:normal;overflow-wrap:anywhere;font:500 13px/1.4 system-ui,-apple-system,"PingFang SC",sans-serif;color:#203b40}
+.amap-dialog .amap-icon{display:grid;place-items:center;flex-shrink:0;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:#26332e;font:23px/1 system-ui,sans-serif;cursor:pointer;pointer-events:auto;transition:background-color .18s,color .18s}
+.amap-dialog .amap-icon:hover,.amap-dialog .amap-icon[aria-expanded=true]{background:rgba(138,61,52,.1);color:#8a3d34}
+.amap-toolbar.is-editing,.amap-toolbar.has-message{height:auto;min-height:44px}.amap-toolbar.is-editing{border-radius:12px;padding-bottom:4px}.amap-editor{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:2px 0 4px;pointer-events:auto}
+.amap-editor input{flex:1 1 180px;min-width:0;width:auto;height:34px;padding:0 7px;border:1px solid #59675b44;border-radius:5px;background:rgba(255,255,255,.78);color:#202923;font:13px system-ui,sans-serif}
+.amap-editor button{flex-shrink:0;border:0;border-radius:4px;padding:0 8px;min-height:32px;font:600 12px system-ui,sans-serif;color:#26332e;background:transparent;cursor:pointer}
+.amap-editor button[type=submit]{background:rgba(138,61,52,.1);color:#7a3029}.amap-editor input::placeholder{color:#626b64}
+.amap-dialog button:focus-visible,.amap-editor input:focus-visible{outline:2px solid #8a3d34;outline-offset:-2px}
+.amap-dialog p{margin:0;padding:0 6px 6px;color:#202923;font:12px/1.4 system-ui,sans-serif}
+.amap-dialog [hidden]{display:none}
+@media(max-width:600px){.amap-dialog{width:calc(100% - 12px);height:calc(100vh - 16px);height:calc(100dvh - 16px);max-height:calc(100dvh - 16px)}.amap-toolbar{top:calc(58px + env(safe-area-inset-top));left:10px;right:10px}.amap-editor{gap:3px}.amap-editor button{padding:0 6px}}
+
+@keyframes amap-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes amap-backdrop-enter{from{opacity:0}to{opacity:1}}
+@keyframes amap-exit{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(8px)}}
+@keyframes amap-backdrop-exit{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.amap-dialog[open],.amap-dialog[open]::backdrop,.amap-dialog.is-closing,.amap-dialog.is-closing::backdrop{animation:none}.amap-dialog .amap-icon{transition:none}}
+/* Glass surface and controls, matching the shared confirmation dialog. */
+.amap-dialog{border:1px solid rgba(255,255,255,.72);border-radius:24px;background:#eef1ed;color:#263d3a;box-shadow:0 22px 60px rgba(17,31,31,.24),inset 0 1px 0 rgba(255,255,255,.85)}
+.amap-dialog:not(.has-map){background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(226,237,235,.61),rgba(255,255,255,.48));backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%)}
+.amap-dialog::backdrop{background:rgba(24,36,36,.38);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.amap-toolbar{background:rgba(238,245,242,.88);border:1px solid rgba(255,255,255,.72);border-radius:16px;box-shadow:0 8px 28px rgba(17,31,31,.16),inset 0 1px 0 rgba(255,255,255,.85);backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%)}
+.amap-dialog .amap-icon:hover,.amap-dialog .amap-icon[aria-expanded=true]{background:rgba(71,119,115,.14);color:#305957}
+.amap-editor input{border-color:rgba(86,117,111,.3);border-radius:10px;background:rgba(255,255,255,.7)}
+.amap-editor button{border-radius:10px;background:rgba(255,255,255,.48);color:#344b47}
+.amap-editor button[type=submit]{background:linear-gradient(135deg,rgba(91,133,130,.9),rgba(61,103,102,.94));color:white}
+.amap-dialog button:focus-visible,.amap-editor input:focus-visible{outline-color:#477b76}

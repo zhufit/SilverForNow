@@ -1,0 +1,27 @@
+.auth-dialog{
+  box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;
+  padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
+  background:rgba(36,42,48,.94);color:#fff;text-align:center;overflow:auto;overscroll-behavior:contain;font-family:system-ui,sans-serif;
+}
+.auth-dialog[open]{display:flex;flex-direction:column;align-items:center;justify-content:safe center;animation:auth-enter .28s ease both}
+.auth-dialog::backdrop{background:rgba(30,35,40,.5);backdrop-filter:blur(8px);animation:auth-backdrop-enter .28s ease both}
+.auth-dialog.is-closing{animation:auth-exit .2s ease both;pointer-events:none}
+.auth-dialog.is-closing::backdrop{animation:auth-backdrop-exit .2s ease both}
+.auth-lock{font-size:25px;line-height:1}.auth-dialog h2{font-size:20px;font-weight:600;margin:12px 0 5px}.auth-dialog p{font-size:13px;color:#ffffffb8;margin:0}
+.auth-dots{display:flex;justify-content:center;gap:16px;margin:24px 0 8px}.auth-dots i{width:11px;height:11px;border:1.5px solid white;border-radius:50%;transition:background-color .16s ease,transform .16s ease}.auth-dots i.filled{background:white;transform:scale(1.12)}
+.auth-error{min-height:24px;color:#ffb8b8;font-size:13px}.auth-pad{display:grid;grid-template-columns:repeat(3,64px);justify-content:center;gap:12px 22px}
+.auth-pad button{width:64px;height:64px;border:0;border-radius:50%;background:#ffffff30;color:white;font:300 27px system-ui;cursor:pointer;touch-action:manipulation;transition:background-color .16s ease,transform .16s ease}
+.auth-pad button:active,.auth-pad button.is-pressed{background:#ffffff75;transform:scale(.9)}
+.auth-cancel{border:0;background:transparent;color:white;font-size:14px;padding:18px 24px 2px;cursor:pointer;transition:opacity .16s ease,transform .16s ease}.auth-cancel:active{opacity:.6;transform:scale(.94)}
+.auth-dialog button:focus-visible{outline:2px solid white;outline-offset:3px}
+@keyframes auth-enter{from{opacity:0;transform:scale(1.025)}to{opacity:1;transform:scale(1)}}
+@keyframes auth-exit{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.015)}}
+@keyframes auth-backdrop-enter{from{opacity:0}to{opacity:1}}@keyframes auth-backdrop-exit{from{opacity:1}to{opacity:0}}
+@media(max-height:600px){.auth-dialog{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}.auth-pad{grid-template-columns:repeat(3,52px);gap:6px 20px}.auth-pad button{width:52px;height:52px}.auth-dots{margin:12px 0 5px}.auth-dialog h2{margin-top:6px}.auth-cancel{padding-top:10px}}
+@media(prefers-reduced-motion:reduce){.auth-dialog[open],.auth-dialog::backdrop,.auth-dialog.is-closing,.auth-dialog.is-closing::backdrop{animation:none}.auth-pad button,.auth-cancel,.auth-dots i{transition:none}}
+
+.auth-wrong .auth-dots,.auth-wrong .auth-error{animation:auth-shake .4s ease both}
+@keyframes auth-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@media(prefers-reduced-motion:reduce){.auth-wrong .auth-dots,.auth-wrong .auth-error{animation:none}}
+
+.auth-error.auth-error-large{font-size:clamp(22px,6vw,30px);font-weight:700;line-height:1.25;min-height:38px;color:#ffd1c9}

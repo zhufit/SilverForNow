@@ -2,7 +2,11 @@ const http=require('node:http');
 const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
+const amapLinks=require('../public/shared/map/amap-link.js');
+const {resolveMap}=require('./amap.cjs');
 const root=path.resolve(__dirname,'..');
+const envFile=path.join(root,'.env');
+if(fs.existsSync(envFile))process.loadEnvFile(envFile);
 const publicRoot=path.join(root,'public');
 const password=process.env.APP_PASSWORD;
 const storage=path.resolve(process.env.DATA_DIR||path.join(root,'data'));
@@ -13,8 +17,21 @@ const journals=new Map(['/api/journal','/api/moving-journal'].map((endpoint,inde
   const state={data:stored.data,updatedAt:stored.updatedAt||null};
   return [endpoint,{file,state}];
 }));
-const sessions=new Map(),attempts=new Map();
-function valid(data){return data&&['food','place'].every(k=>Array.isArray(data[k])&&data[k].length<=1000&&data[k].every(x=>x&&typeof x.title==='string'&&x.title.length<=200&&typeof x.done==='boolean'&&(x.date===undefined||typeof x.date==='string'&&(!x.date||/^\d{4}-\d{2}-\d{2}$/.test(x.date)))&&(x.details===undefined||typeof x.details==='string'&&x.details.length<=4000)))}
+const attempts=new Map();
+const sessionDuration=3*86400000;
+const secretFile=path.join(storage,'.session-secret');
+if(!fs.existsSync(secretFile))fs.writeFileSync(secretFile,crypto.randomBytes(32).toString('hex'),{mode:0o600,flag:'wx'});
+const sessionKey=crypto.createHmac('sha256',fs.readFileSync(secretFile)).update(password||'').digest();
+function sessionExpiry(req){
+  if(!/^\d{6}$/.test(password||''))return 0;
+  const value=(req.headers.cookie||'').match(/(?:^|;\s*)journal_session=([a-f0-9]+\.[a-f0-9]{64})(?:;|$)/)?.[1];
+  if(!value)return 0;
+  const [stamp,signature]=value.split('.');
+  const expected=crypto.createHmac('sha256',sessionKey).update(stamp).digest('hex');
+  if(!crypto.timingSafeEqual(Buffer.from(signature),Buffer.from(expected)))return 0;
+  const expires=parseInt(stamp,16);return expires>Date.now()&&expires<=Date.now()+sessionDuration?expires:0;
+}
+function valid(data){return data&&['food','place'].every(k=>Array.isArray(data[k])&&data[k].length<=1000&&data[k].every(x=>x&&typeof x.title==='string'&&x.title.length<=200&&typeof x.done==='boolean'&&(x.amapUrl===undefined||x.amapUrl===''||Boolean(amapLinks.normalize(x.amapUrl)))&&(x.date===undefined||typeof x.date==='string'&&(!x.date||/^\d{4}-\d{2}-\d{2}$/.test(x.date)))&&(x.details===undefined||typeof x.details==='string'&&x.details.length<=4000)))}
 for(const {state} of journals.values())if(state.data!==null&&!valid(state.data))throw Error('Invalid journal file; restore a backup before starting.');
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'};
 const pages={'/':'pages/home/index.html','/index.html':'pages/home/index.html','/moving/':'pages/moving/index.html','/beijing/':'pages/beijing/index.html','/map-test/':'pages/map-test/index.html'};
@@ -40,17 +57,24 @@ const server=http.createServer(async(req,res)=>{
       // All mutation requests come from our same-origin JSON client.
       if(req.method!=='GET'&&(!/^application\/json\b/.test(req.headers['content-type']||'')||(req.headers.origin&&req.headers.origin!==`${req.headers['x-forwarded-proto']==='https'?'https':'http'}://${req.headers.host}`)))return json(res,403,{error:'origin'});
       if(url.pathname==='/api/login'&&req.method==='POST'){
+        if(!/^\d{6}$/.test(password||''))return json(res,503,{error:'password not configured'});
         const ip=req.socket.remoteAddress;const now=Date.now();const rate=attempts.get(ip)||{count:0,until:now+600000};
         if(rate.until<now){rate.count=0;rate.until=now+600000}attempts.set(ip,rate);
         if(rate.count>=10)return json(res,429,{error:'too many attempts'});
         const body=await read(req);
         if(!samePassword(body.password)){rate.count++;return json(res,401,{error:'password'})}
-        attempts.delete(ip);const token=crypto.randomBytes(32).toString('hex');sessions.set(token,now+7*86400000);
-        res.setHeader('Set-Cookie',`journal_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800${req.headers['x-forwarded-proto']==='https'||req.socket.encrypted?'; Secure':''}`);
-        return json(res,200,{ok:true});
+        attempts.delete(ip);const expires=now+sessionDuration,stamp=expires.toString(16);
+        const token=stamp+'.'+crypto.createHmac('sha256',sessionKey).update(stamp).digest('hex');
+        res.setHeader('Set-Cookie',`journal_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=259200${req.headers['x-forwarded-proto']==='https'||req.socket.encrypted?'; Secure':''}`);
+        return json(res,200,{ok:true,expires});
       }
-      const token=(req.headers.cookie||'').match(/(?:^|;\s*)journal_session=([a-f0-9]{64})(?:;|$)/)?.[1];
-      if(password&&(!token||!(sessions.get(token)>Date.now())))return json(res,401,{error:'login required'});
+      const expires=sessionExpiry(req);
+      if(url.pathname==='/api/auth-status'&&req.method==='GET')return json(res,200,{authenticated:Boolean(expires),expires,configured:/^\d{6}$/.test(password||'')});
+      if(req.method!=='GET'&&!expires)return json(res,401,{error:'login required'});
+      if(url.pathname==='/api/amap-resolve'&&req.method==='GET'){
+        try{return json(res,200,{url:await resolveMap(url.searchParams.get('url'))})}
+        catch(error){return json(res,422,{error:error.name==='TimeoutError'?'高德链接解析超时，请稍后重试':error.message})}
+      }
       const journal=journals.get(url.pathname);
       if(journal&&req.method==='GET')return json(res,200,journal.state);
       if(journal&&req.method==='PUT'){
@@ -78,5 +102,5 @@ const server=http.createServer(async(req,res)=>{
     if(req.method==='HEAD')res.end();else fs.createReadStream(target).pipe(res);
   }catch(error){if(!res.headersSent)json(res,500,{error:'request failed'});else res.end();console.error(error.message)}
 });
-setInterval(()=>{const now=Date.now();for(const [key,until] of sessions)if(until<now)sessions.delete(key);for(const [key,value] of attempts)if(value.until<now)attempts.delete(key)},600000).unref();
+setInterval(()=>{const now=Date.now();for(const [key,value] of attempts)if(value.until<now)attempts.delete(key)},600000).unref();
 server.listen(Number(process.env.PORT||3000),process.env.HOST||'127.0.0.1',()=>console.log('Journal server listening on '+(process.env.HOST||'127.0.0.1')+':'+(process.env.PORT||3000)));

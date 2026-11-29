@@ -16,6 +16,8 @@ services:
       context: ..
       dockerfile: docker/Dockerfile
     restart: unless-stopped
+    env_file:
+      - .env
     volumes:
       - journal-data:/app/data
     expose:

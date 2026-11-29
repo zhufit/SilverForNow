@@ -1,4 +1,14 @@
 .cover:before{background-image:linear-gradient(180deg,#24292575 0%,#24292547 65%,#24292500 100%),url('./cover.svg')}
+/* Keep controls above the full-width title. */
+.card{grid-template-columns:22px minmax(0,1fr) auto;align-items:center;column-gap:2px}
+.card-top{display:contents}
+.item-fields{display:contents}
+.card-top .check{grid-column:1;grid-row:1;margin:0;height:30px;width:22px}
+.card-top .check:before{top:6px}
+.card-top .item-date{grid-column:2;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-top .title{grid-column:1/-1;grid-row:2;width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.card .actions{grid-column:3;grid-row:1;justify-self:end;align-self:center}
+.card .item-details{width:100%;margin-left:0}
 /* Portrait artwork is composed for phones, rather than cropped from desktop. */
 @media(max-width:900px) and (orientation:portrait){
  .global-backdrop{background:#829594 url('./assets/mobile/palace.svg') center/cover no-repeat}
