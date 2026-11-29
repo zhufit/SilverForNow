@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>高德收藏 · 兼容性验证</title>
+  <link rel="stylesheet" href="pages/map-test/map-test.css">
+  <script src="pages/map-test/map-test.js" defer></script>
+</head>
+<body>
+  <main>
+    <a href="beijing/">← 返回北京</a>
+    <p class="eyebrow">独立验证页 · v1</p>
+    <h1>在小窗口里查看高德收藏</h1>
+    <p>验证地图、登录和收藏能否在当前页面使用。此页嵌入高德完整网页，功能是否可用以实际操作为准。</p>
+    <button id="open-map" type="button">打开高德地图</button>
+    <p id="environment" class="note"></p>
+    <h2>每个浏览器都这样试一次</h2>
+    <ol>
+      <li>打开地图，尝试拖动、缩放。</li>
+      <li>在高德网页内登录。若无法登录，使用窗口顶部的“前往高德登录”，完成后手动返回本页，点击“重新加载地图”。</li>
+      <li>从高德用户头像进入收藏，确认已有地点可见，并能点击定位。</li>
+      <li>关闭窗口再打开，然后刷新本页再试一次，检查是否仍能查看收藏。</li>
+      <li>若不能保持登录，再尝试登录；记录是否能恢复查看收藏。</li>
+    </ol>
+    <p class="note">手机若跳到高德 App，请记录这一情况；在 App 中看到收藏不算页内验证通过。此页不读取或保存你的高德账号、密码和收藏，也无法自动判断跨站窗口中的内容是否正常。</p>
+    <h2>记录这次结果</h2>
+    <p>复制下面模板填写后发给我即可，无需提供收藏内容或账号信息。</p>
+    <textarea aria-label="验证结果模板" rows="9">设备 / 系统版本：
+浏览器 / 版本：
+地图显示与拖动缩放：通过 / 失败
+登录方式：窗口内 / 跳转后返回 / 失败
+窗口内收藏显示与点击定位：通过 / 失败
+关闭窗口再打开：通过 / 失败
+刷新本页后查看收藏：通过 / 需重新登录 / 失败
+是否跳到高德 App：是 / 否
+其他现象：</textarea>
+  </main>
+  <dialog id="map-dialog" aria-labelledby="map-title">
+    <header>
+      <h2 id="map-title">高德地图 · 验证中</h2>
+      <button id="close-map" type="button" autofocus aria-label="关闭地图窗口">关闭</button>
+    </header>
+    <nav aria-label="地图验证操作">
+      <a href="https://www.amap.com/" target="_blank" rel="noopener noreferrer">前往高德登录 ↗</a>
+      <button id="reload-map" type="button">重新加载地图</button>
+    </nav>
+    <p id="map-status" role="status">请实际检查地图和收藏。加载事件不代表功能验证通过。</p>
+    <div id="map-container"></div>
+  </dialog>
+</body>
+</html>

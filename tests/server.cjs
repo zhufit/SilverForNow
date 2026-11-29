@@ -11,6 +11,10 @@ async function run(){
  const page=await fetch(endpoint+'/');assert.equal(page.status,200);assert.match(await page.text(),/sync.js/);
  for(const prefix of ['', '/livenow']){
    const origin='http://127.0.0.1:31879'+prefix;
+   const mapTest=await fetch(origin+'/map-test/');assert.equal(mapTest.status,200);
+   const mapHTML=await mapTest.text();assert.match(mapHTML,/id="map-dialog"/);
+   assert.equal((await fetch(origin+'/map-test',{redirect:'manual'})).headers.get('location'),prefix+'/map-test/');
+   for(const asset of ['pages/map-test/map-test.js','pages/map-test/map-test.css'])assert.equal((await fetch(origin+'/'+asset)).status,200);
    if(prefix){const entry=await fetch(origin,{redirect:'manual'});assert.equal(entry.status,308);assert.equal(entry.headers.get('location'),prefix+'/')}
    const home=await fetch(origin+'/');assert.equal(home.status,200);
    const cover=await home.text();assert.match(cover,/id="portal-title"><span>人生三万天<\/span><\/h1>/);assert.doesNotMatch(cover,/人生三万天|chapter-grid|<footer|home-cover-next|home-cover\.png|href="style.css"/);

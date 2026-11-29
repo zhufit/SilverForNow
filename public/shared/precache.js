@@ -19,6 +19,8 @@ const PRECACHE_URLS=[
   "./pages/home/assets/home-cover.76e2176f94.webp",
   "./pages/home/home.css",
   "./pages/home/home.js",
+  "./pages/map-test/map-test.css",
+  "./pages/map-test/map-test.js",
   "./pages/moving/assets/cover-mobile.svg",
   "./pages/moving/assets/cover.svg",
   "./pages/moving/assets/room-mobile.svg",

@@ -17,7 +17,7 @@ const sessions=new Map(),attempts=new Map();
 function valid(data){return data&&['food','place'].every(k=>Array.isArray(data[k])&&data[k].length<=1000&&data[k].every(x=>x&&typeof x.title==='string'&&x.title.length<=200&&typeof x.done==='boolean'&&(x.date===undefined||typeof x.date==='string'&&(!x.date||/^\d{4}-\d{2}-\d{2}$/.test(x.date)))&&(x.details===undefined||typeof x.details==='string'&&x.details.length<=4000)))}
 for(const {state} of journals.values())if(state.data!==null&&!valid(state.data))throw Error('Invalid journal file; restore a backup before starting.');
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'};
-const pages={'/':'pages/home/index.html','/index.html':'pages/home/index.html','/moving/':'pages/moving/index.html','/beijing/':'pages/beijing/index.html'};
+const pages={'/':'pages/home/index.html','/index.html':'pages/home/index.html','/moving/':'pages/moving/index.html','/beijing/':'pages/beijing/index.html','/map-test/':'pages/map-test/index.html'};
 const publicTypes=new Set(['.css','.js','.svg','.png','.webp']);
 function json(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value))}
 function read(req){return new Promise((resolve,reject)=>{let bytes=0,chunks=[];req.on('data',chunk=>{bytes+=chunk.length;if(bytes>12000000){reject(Error('too large'));req.destroy()}else chunks.push(chunk)});req.on('end',()=>{try{resolve(JSON.parse(Buffer.concat(chunks).toString()))}catch{reject(Error('invalid JSON'))}});req.on('error',reject)})}
@@ -30,6 +30,7 @@ const server=http.createServer(async(req,res)=>{
     const prefix=url.pathname==='/livenow'||url.pathname.startsWith('/livenow/')?'/livenow':'';
     if(url.pathname===prefix&&prefix){res.writeHead(308,{Location:prefix+'/'});return res.end()}
     if(prefix)url.pathname=url.pathname.slice(prefix.length);
+    if(url.pathname==='/map-test'){res.writeHead(308,{Location:prefix+'/map-test/'});return res.end()}
     const chapter=url.pathname.match(/^\/(beijing|moving)(?:\/|$|\.html$)/)?.[1];
     if(chapter&&(url.pathname==='/'+chapter||url.pathname==='/'+chapter+'.html')){res.writeHead(308,{Location:prefix+'/'+chapter+'/'});return res.end()}
     // Preserve chapter-scoped API URLs and previously registered service workers.
