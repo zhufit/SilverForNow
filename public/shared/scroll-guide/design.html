@@ -924,7 +924,10 @@
       .scroll-header { margin-bottom: 12px; }
       .scroll-header:has(.scroll-title:empty) { display: none; }
       .flow-stages { gap: 18px; }
-      .stage-branch { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .stage-branch { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .stage-branch .node-editorial { border: 1px solid var(--hairline); }
+      .stage-branch .node-editorial.is-dimmed { opacity: 1; }
+      .stage-branch .node-editorial.is-selected { border-color: var(--vermilion); }
       .stage-branch::before { display: none; }
       .node-editorial, .stage-branch .node-editorial { padding: 9px 10px; min-width: 0; overflow-wrap: anywhere; }
       .node-anchor-top { margin-bottom: 4px; }
@@ -935,6 +938,13 @@
       .node-heading { font-size: 1.08rem; margin-bottom: 4px; }
       .node-desc { line-height: 1.5; margin-bottom: 4px; }
       .editorial-checklist { margin-top: 5px; padding-top: 5px; gap: 4px; }
+      .scroll-canvas:not(.is-edit-mode) .editorial-checklist {
+        width: fit-content;
+        max-width: 100%;
+        flex-flow: row wrap;
+        gap: 4px 14px;
+      }
+      .editorial-checklist li { max-width: 100%; }
       .editorial-footnotes, .branch-action-cue { margin-top: 4px; }
       .insert-rail-zone { margin: 0; min-height: 32px; }
       .is-edit-mode .flow-stages { gap: 6px; }
@@ -1717,13 +1727,17 @@
         };
 
         for (let i = 0; i < rows.length - 1; i++) {
+          // On narrow screens the stacked alternatives share one entry and exit.
+          const stacked = window.matchMedia("(max-width: 720px)").matches;
           const curr = Array.from(rows[i].querySelectorAll(".flow-node")).filter((el) => el.offsetParent !== null);
           const next = Array.from(rows[i + 1].querySelectorAll(".flow-node")).filter((el) => el.offsetParent !== null);
 
           curr.forEach((c) => {
+            if (stacked && c !== curr[curr.length - 1]) return;
             const p1 = getPoint(c, ".node-anchor-bottom");
             const cActive = c.dataset.activePath === "1";
             next.forEach((n) => {
+              if (stacked && n !== next[0]) return;
               const p2 = getPoint(n, ".node-pivot");
               const nActive = n.dataset.activePath === "1";
               svgMarkup += drawBezier(p1, p2, cActive && nActive);
