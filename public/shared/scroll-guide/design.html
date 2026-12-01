@@ -318,8 +318,9 @@
       padding: 22px 26px;
       text-align: center;
       border-radius: 12px;
-      background: transparent;
-      transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s var(--ease-out-expo);
+      background-color: rgba(251, 248, 241, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 3px rgba(56, 42, 35, 0.12), 0 5px 14px rgba(56, 42, 35, 0.07);
+      transition: background-color 240ms ease, box-shadow 240ms ease, border-color 240ms ease, opacity 240ms ease;
     }
 
     .is-edit-mode .node-editorial {
@@ -772,8 +773,8 @@
     }
 
     .stage-branch .node-editorial.is-selected {
-      box-shadow: inset 0 1.5px 0 var(--vermilion), inset 0 -1.5px 0 var(--vermilion);
-      background: linear-gradient(to bottom, rgba(158, 42, 43, 0.035), transparent, rgba(158, 42, 43, 0.035));
+      box-shadow: inset 0 0 0 1px var(--vermilion), inset 0 2px 0 rgba(255,255,255,.65), 0 4px 14px rgba(99, 43, 34, 0.16);
+      background-color: rgba(248, 224, 210, 0.38);
     }
 
     .stage-branch .node-editorial.is-dimmed {
@@ -794,6 +795,10 @@
     }
 
     button.node-pivot { padding: 0; cursor: pointer; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .node-editorial, .node-pivot { transition: none; }
+    }
 
     .node-anchor-bottom {
       height: 1px;
@@ -1512,11 +1517,21 @@
         this.querySelectorAll("[data-pick-branch]").forEach((btn) => {
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
-            const stepId = btn.closest(".stage-row").dataset.stepId;
+            const row = btn.closest(".stage-row");
+            const stepId = row.dataset.stepId;
             const branchId = btn.dataset.pickBranch;
-            this._selectedBranch[stepId] = this._selectedBranch[stepId] === branchId ? null : branchId;
+            const chosen = this._selectedBranch[stepId] === branchId ? null : branchId;
+            this._selectedBranch[stepId] = chosen;
+            row.classList.toggle("is-focus-only", this._focusOnly && !!chosen);
+            for (const card of row.querySelectorAll("[data-branch-id]")) {
+              const selected = card.dataset.branchId === chosen;
+              card.classList.toggle("is-selected", selected);
+              card.classList.toggle("is-dimmed", !!chosen && !selected);
+              card.dataset.activePath = selected ? "1" : "0";
+              card.querySelector("button.node-pivot")?.setAttribute("aria-pressed", String(selected));
+            }
             this.saveState();
-            this.render();
+            this.drawLines();
           });
         });
 
