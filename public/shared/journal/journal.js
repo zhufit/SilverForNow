@@ -60,6 +60,7 @@ function removeItem(row,lane,item){
 }
 const expandedItems=new WeakSet();
 function render(){
+  document.querySelector('beijing-scroll-guide')?.refreshGuide();
   metricsDirty=true;
   for(const lane of ['food','place']){
     const root=document.getElementById(lane);root.replaceChildren();

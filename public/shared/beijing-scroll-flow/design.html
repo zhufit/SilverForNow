@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>北京中轴线一日文化攻略 · 雅致可编辑流程图</title>
+  <style>
+    :root {
+      --paper-bg: #f6f1e7;
+      --paper-elevated: #fbf8f1;
+      --paper-texture: rgba(180, 160, 130, 0.065);
+      --ink-primary: #231f1d;
+      --ink-secondary: #5c534b;
+      --ink-muted: #94897e;
+      --vermilion: #9e2a2b;
+      --vermilion-soft: rgba(158, 42, 43, 0.08);
+      --vermilion-glow: rgba(158, 42, 43, 0.22);
+      --ochre: #b8863b;
+      --hairline: rgba(148, 137, 126, 0.28);
+      --font-serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: transparent;
+      background-image:
+        radial-gradient(var(--paper-texture) 1px, transparent 0),
+        radial-gradient(var(--paper-texture) 1px, transparent 0);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* 顶部控制栏 */
+    .studio-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 28px;
+      background: rgba(246, 241, 231, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--hairline);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      gap: 12px;
+    }
+
+    .scroll-progress-line {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--ochre), var(--vermilion));
+      transition: width 0.1s linear;
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: 0.06em;
+      font-weight: 500;
+    }
+
+    .studio-brand-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--vermilion);
+      transform: rotate(45deg);
+      transition: transform 0.4s var(--ease-out-expo);
+    }
+
+    .studio-brand:hover .studio-brand-dot {
+      transform: rotate(225deg);
+    }
+
+    .studio-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .studio-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-secondary);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      cursor: pointer;
+      transition: all 0.25s var(--ease-out-expo);
+    }
+
+    .studio-btn:hover {
+      color: var(--vermilion);
+      background: var(--vermilion-soft);
+    }
+
+    .studio-btn.is-on {
+      color: var(--vermilion);
+      font-weight: 600;
+      border-color: rgba(158, 42, 43, 0.4);
+      background: var(--vermilion-soft);
+    }
+
+    .studio-btn.is-primary {
+      background: var(--vermilion);
+      color: #fff;
+      font-weight: 500;
+      box-shadow: 0 2px 10px rgba(158, 42, 43, 0.2);
+    }
+
+    .studio-btn.is-primary:hover {
+      background: #842223;
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* 左侧悬浮极简圆点导航尺 */
+    .axis-rail {
+      position: fixed;
+      left: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .axis-rail::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 50%;
+      width: 1px;
+      background: var(--hairline);
+      z-index: -1;
+    }
+
+    .rail-dot {
+      position: relative;
+      width: 11px;
+      height: 11px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink-muted);
+      background: var(--paper-bg);
+      cursor: pointer;
+      transition: all 0.25s var(--ease-out-expo);
+    }
+
+    .rail-dot:hover,
+    .rail-dot.is-current {
+      border-color: var(--vermilion);
+      transform: scale(1.25);
+    }
+
+    .rail-dot.is-current {
+      background: var(--vermilion);
+      box-shadow: 0 0 0 4px var(--vermilion-glow);
+    }
+
+    .rail-tooltip {
+      position: absolute;
+      left: 22px;
+      top: 50%;
+      transform: translateY(-50%) translateX(-6px);
+      white-space: nowrap;
+      font-size: 0.76rem;
+      color: var(--ink-primary);
+      background: rgba(251, 248, 241, 0.96);
+      padding: 3px 9px;
+      border-left: 2px solid var(--vermilion);
+      box-shadow: 0 4px 12px rgba(35, 31, 29, 0.08);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .rail-dot:hover .rail-tooltip {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    /* 主画布容器 */
+    .scroll-canvas {
+      position: relative;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 56px 28px 130px;
+    }
+
+    /* 顶部标题区 */
+    .scroll-header {
+      text-align: center;
+      margin-bottom: 58px;
+    }
+
+    .scroll-kicker {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 0.22em;
+      color: var(--vermilion);
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+
+    .scroll-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.8rem, 3.6vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin: 0 0 18px;
+      color: var(--ink-primary);
+    }
+
+    .scroll-meta-line {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      padding: 7px 14px;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    .scroll-meta-dot {
+      width: 4px;
+      height: 4px;
+      background: var(--vermilion);
+      transform: rotate(45deg);
+    }
+
+    .active-route-pill {
+      color: var(--vermilion);
+      font-weight: 600;
+    }
+
+    /* SVG 导引连线层 */
+    .flow-svg-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .flow-stages {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 78px;
+    }
+
+    /* 节点入场与退场动效 */
+    .stage-row {
+      position: relative;
+      animation: stageEnter 0.55s var(--ease-out-expo) both;
+    }
+
+    @keyframes stageEnter {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .stage-row.is-removing {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.96);
+      transition: all 0.32s var(--ease-out-expo);
+      pointer-events: none;
+    }
+
+    .stage-serial {
+      display: flex;
+      justify-content: center;
+    }
+
+    /* 节点本体 */
+    .node-editorial {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      padding: 22px 26px;
+      text-align: center;
+      border-radius: 12px;
+      background: transparent;
+      transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s var(--ease-out-expo);
+    }
+
+    .is-edit-mode .node-editorial {
+      background: rgba(251, 248, 241, 0.52);
+      box-shadow: 0 4px 24px rgba(35, 31, 29, 0.03), inset 0 0 0 1px rgba(148, 137, 126, 0.18);
+    }
+
+    .is-edit-mode .node-editorial:hover,
+    .is-edit-mode .node-editorial:focus-within {
+      background: rgba(251, 248, 241, 0.92);
+      box-shadow: 0 10px 32px rgba(35, 31, 29, 0.065), inset 0 0 0 1px rgba(158, 42, 43, 0.32);
+    }
+
+    /* 悬浮极简操作胶囊（上移、下移、删除） */
+    .floating-node-actions {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 6px;
+      border-radius: 999px;
+      background: rgba(246, 241, 231, 0.92);
+      border: 1px solid var(--hairline);
+      opacity: 0.45;
+      transform: translateY(-2px);
+      transition: all 0.25s var(--ease-out-expo);
+      z-index: 8;
+    }
+
+    .node-editorial:hover .floating-node-actions,
+    .node-editorial:focus-within .floating-node-actions,
+    .floating-node-actions.has-confirm {
+      opacity: 1;
+      transform: translateY(0);
+      box-shadow: 0 4px 12px rgba(35, 31, 29, 0.07);
+    }
+
+    .icon-action-btn {
+      background: transparent;
+      border: none;
+      color: var(--ink-secondary);
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.2s ease;
+    }
+
+    .icon-action-btn:hover {
+      background: rgba(148, 137, 126, 0.14);
+      color: var(--ink-primary);
+    }
+
+    .icon-action-btn.is-danger:hover {
+      background: var(--vermilion-soft);
+      color: var(--vermilion);
+    }
+
+    .icon-action-btn.is-confirming {
+      background: var(--vermilion);
+      color: #fff;
+      font-weight: 500;
+      padding: 3px 10px;
+    }
+
+    .node-anchor-top {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .node-pivot {
+      position: relative;
+      width: 14px;
+      height: 14px;
+      border: 1.8px solid var(--vermilion);
+      border-radius: 50%;
+      background: var(--paper-bg);
+      transition: all 0.3s ease;
+    }
+
+    .node-editorial.is-active .node-pivot,
+    .node-editorial.is-selected .node-pivot {
+      background: var(--vermilion);
+      transform: scale(1.1);
+    }
+
+    .time-caption {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      color: var(--ochre);
+      font-weight: 600;
+    }
+
+    /* 建筑与场景单线插画 + 多标签可视化切换条 */
+    .landmark-etching {
+      position: relative;
+      margin: 6px auto 12px;
+      color: var(--ink-primary);
+      opacity: 0.9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-picker-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 3px;
+      max-width: 460px;
+      padding: 4px 8px;
+      border-radius: 12px;
+      background: rgba(246, 241, 231, 0.92);
+      border: 1px solid var(--hairline);
+      opacity: 0;
+      transform: translateY(-3px) scale(0.97);
+      pointer-events: none;
+      transition: all 0.22s var(--ease-out-expo);
+    }
+
+    .node-editorial:hover .icon-picker-bar,
+    .node-editorial:focus-within .icon-picker-bar {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .icon-chip {
+      border: none;
+      background: transparent;
+      font-size: 0.71rem;
+      color: var(--ink-muted);
+      padding: 2px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .icon-chip:hover {
+      color: var(--ink-primary);
+      background: rgba(148, 137, 126, 0.14);
+    }
+
+    .icon-chip.is-current {
+      background: var(--vermilion);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .node-heading {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin: 0 0 10px;
+      color: var(--ink-primary);
+    }
+
+    .node-desc {
+      margin: 0 auto 14px;
+      max-width: 490px;
+      font-size: 0.92rem;
+      line-height: 1.78;
+      color: var(--ink-secondary);
+    }
+
+    /* 优雅无边框纸面编辑输入（底部中心扩散墨线） */
+    .paper-field-wrap {
+      position: relative;
+      display: block;
+      width: 100%;
+    }
+
+    .paper-field-wrap::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 1.5px;
+      background: var(--vermilion);
+      transform: translateX(-50%);
+      transition: width 0.3s var(--ease-out-expo);
+    }
+
+    .paper-field-wrap:focus-within::after {
+      width: 86%;
+    }
+
+    .paper-input,
+    .paper-textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed transparent;
+      border-radius: 6px;
+      padding: 5px 10px;
+      color: inherit;
+      font-family: inherit;
+      text-align: center;
+      outline: none;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .is-edit-mode .paper-input:hover,
+    .is-edit-mode .paper-textarea:hover {
+      background: rgba(148, 137, 126, 0.07);
+      border-bottom-color: var(--hairline);
+    }
+
+    .is-edit-mode .paper-input:focus,
+    .is-edit-mode .paper-textarea:focus {
+      background: rgba(255, 255, 255, 0.75);
+      border-bottom-color: transparent;
+    }
+
+    .paper-input-time {
+      font-size: 0.8rem;
+      color: var(--ochre);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      max-width: 260px;
+      margin: 6px auto 0;
+    }
+
+    .paper-input-title {
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-primary);
+      margin: 4px 0 8px;
+    }
+
+    .paper-textarea-desc {
+      font-size: 0.91rem;
+      line-height: 1.72;
+      color: var(--ink-secondary);
+      resize: none;
+      overflow: hidden;
+      min-height: 54px;
+      margin-bottom: 8px;
+    }
+
+    /* 菱形行前清单 */
+    .editorial-checklist {
+      list-style: none;
+      margin: 12px auto 0;
+      padding: 12px 0 0;
+      max-width: 450px;
+      border-top: 1px dashed var(--hairline);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .editorial-checklist li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      user-select: none;
+      padding: 2px 4px;
+      border-radius: 6px;
+      transition: background 0.2s ease;
+    }
+
+    .is-edit-mode .editorial-checklist li:hover {
+      background: rgba(148, 137, 126, 0.08);
+    }
+
+    .check-diamond {
+      width: 10px;
+      height: 10px;
+      border: 1.3px solid var(--vermilion);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+      transition: background 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .editorial-checklist li.is-done .check-diamond {
+      background: var(--vermilion);
+      transform: rotate(225deg) scale(1.08);
+    }
+
+    .editorial-checklist li.is-done span:last-child {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .check-del-btn {
+      opacity: 0;
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 0 5px;
+      transition: opacity 0.2s, color 0.2s;
+    }
+
+    .editorial-checklist li:hover .check-del-btn {
+      opacity: 1;
+    }
+
+    .check-del-btn:hover {
+      color: var(--vermilion);
+    }
+
+    .editorial-footnotes {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .editorial-footnotes span:not(:last-child)::after {
+      content: "·";
+      margin-left: 10px;
+      color: var(--ochre);
+    }
+
+    /* 节点间丝滑插入触发器 */
+    .insert-rail-zone {
+      position: relative;
+      height: 24px;
+      margin: -51px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 12;
+    }
+
+    .insert-trigger-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--paper-elevated);
+      border: 1px solid var(--hairline);
+      color: var(--ink-secondary);
+      font-size: 0.75rem;
+      padding: 4px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(35, 31, 29, 0.05);
+      transition: all 0.25s var(--ease-out-expo);
+    }
+
+    .insert-rail-zone:hover .insert-trigger-pill,
+    .insert-rail-zone.is-expanded .insert-trigger-pill {
+      border-color: var(--vermilion);
+      color: var(--vermilion);
+      transform: scale(1.04);
+      box-shadow: 0 4px 16px rgba(158, 42, 43, 0.14);
+    }
+
+    .insert-choice-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--paper-elevated);
+      border: 1px solid rgba(158, 42, 43, 0.4);
+      padding: 4px 8px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(35, 31, 29, 0.1);
+      animation: popIn 0.22s var(--ease-out-expo) both;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .insert-choice-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-primary);
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .insert-choice-btn:hover {
+      background: var(--vermilion);
+      color: #fff;
+    }
+
+    /* 分支双栏对照 */
+    .stage-branch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 44px;
+      position: relative;
+    }
+
+    .stage-branch::before {
+      content: "";
+      position: absolute;
+      top: 24px;
+      bottom: 24px;
+      left: 50%;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--hairline), transparent);
+      pointer-events: none;
+    }
+
+    .stage-branch.is-focus-only {
+      grid-template-columns: 1fr;
+    }
+
+    .stage-branch.is-focus-only::before {
+      display: none;
+    }
+
+    .stage-branch.is-focus-only .node-editorial.is-dimmed {
+      display: none;
+    }
+
+    .stage-branch.is-focus-only .node-editorial.is-selected {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .stage-branch .node-editorial {
+      max-width: none;
+      cursor: pointer;
+      padding: 20px 22px;
+    }
+
+    .is-edit-mode .stage-branch .node-editorial {
+      cursor: default;
+    }
+
+    .stage-branch .node-editorial.is-selected {
+      box-shadow: inset 0 1.5px 0 var(--vermilion), inset 0 -1.5px 0 var(--vermilion);
+      background: linear-gradient(to bottom, rgba(158, 42, 43, 0.035), transparent, rgba(158, 42, 43, 0.035));
+    }
+
+    .stage-branch .node-editorial.is-dimmed {
+      opacity: 0.42;
+    }
+
+    .branch-kicker {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      color: var(--ochre);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .node-editorial.is-selected .branch-kicker {
+      color: var(--vermilion);
+    }
+
+    .branch-action-cue {
+      margin-top: 10px;
+      font-size: 0.76rem;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .node-editorial.is-selected .branch-action-cue {
+      color: var(--vermilion);
+      font-weight: 600;
+    }
+
+    .node-anchor-bottom {
+      height: 1px;
+      width: 1px;
+      margin: 12px auto 0;
+    }
+
+    /* 底部撤销删除 Toast */
+    .undo-toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--ink-primary);
+      color: var(--paper-bg);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s var(--ease-out-expo);
+      z-index: 90;
+    }
+
+    .undo-toast.is-visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .undo-toast button {
+      background: var(--vermilion);
+      border: none;
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    /* 导出 JSON 弹窗 */
+    .json-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 31, 29, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .json-modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .json-modal {
+      background: var(--paper-bg);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      max-width: 680px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .json-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .json-modal pre {
+      background: #231f1d;
+      color: #f6f1e7;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      max-height: 360px;
+      overflow: auto;
+      line-height: 1.5;
+    }
+
+    .scroll-footer-end {
+      margin-top: 84px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.12em;
+    }
+
+    .footer-diamond {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border: 1px solid var(--vermilion);
+      transform: rotate(45deg);
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 960px) {
+      .axis-rail { display: none; }
+    }
+
+    @media (max-width: 720px) {
+      .scroll-canvas { padding: 12px 12px 28px; }
+      .scroll-header { margin-bottom: 12px; }
+      .scroll-header:has(.scroll-title:empty) { display: none; }
+      .flow-stages { gap: 18px; }
+      .stage-branch { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .stage-branch::before { display: none; }
+      .node-editorial, .stage-branch .node-editorial { padding: 9px 10px; min-width: 0; overflow-wrap: anywhere; }
+      .node-anchor-top { margin-bottom: 4px; }
+      .time-caption { margin-top: 3px; }
+      .scroll-canvas:not(.is-edit-mode) .landmark-etching { position: absolute; top: 8px; left: 6px; margin: 0; }
+      .landmark-etching svg { width: 34px; height: 22px; }
+      .scroll-canvas:not(.is-edit-mode) .node-anchor-top { max-width: calc(100% - 80px); }
+      .node-heading { font-size: 1.08rem; margin-bottom: 4px; }
+      .node-desc { line-height: 1.5; margin-bottom: 4px; }
+      .editorial-checklist { margin-top: 5px; padding-top: 5px; gap: 4px; }
+      .editorial-footnotes, .branch-action-cue { margin-top: 4px; }
+      .insert-rail-zone { margin: 0; min-height: 32px; }
+      .is-edit-mode .flow-stages { gap: 6px; }
+      .floating-node-actions { position: static; display: flex; width: fit-content; margin: 0 0 4px auto; }
+      .scroll-footer-end { margin-top: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 左侧悬浮极简圆点导航尺 -->
+  <nav class="axis-rail" id="axisRail" aria-label="行程节点导航"></nav>
+
+  <!-- 核心自定义组件 -->
+  <beijing-scroll-flow id="scrollFlow"></beijing-scroll-flow>
+
+  <!-- 撤销删除提示条 -->
+  <div class="undo-toast" id="undoToast">
+    <span id="undoText">已删除 1 个行程节点</span>
+    <button id="btnUndoDelete">撤销删除</button>
+  </div>
+
+  <script>
+    const ETCHINGS = {
+      gate: {
+        label: "城门",
+        svg: `<svg viewBox="0 0 80 44" width="72" height="40" fill="none" stroke="currentColor" stroke-width="1.3">
+          <path d="M6 40h68M14 40V22m52 18V22M8 22h64l-6-8H14l-6 8z"/>
+          <path d="M22 14V8h36v6M18 8h44M34 40V27a6 6 0 0 1 12 0v13"/>
+          <path d="M22 26h6v6h-6zm30 0h6v6h-6z" stroke-opacity="0.6"/>
+        </svg>`
+      },
+      palace: {
+        label: "殿宇",
+        svg: `<svg viewBox="0 0 80 44" width="72" height="40" fill="none" stroke="currentColor" stroke-width="1.3">
+          <path d="M4 40h72M12 40v-6h56v6M16 34V22h48v12"/>
+          <path d="M8 22c12-2 22-6 32-12 10 6 20 10 32 12H8z"/>
+          <path d="M22 14c7-2 13-5 18-9 5 4 11 7 18 9"/>
+          <path d="M26 22v12m14-12v12m14-12v12" stroke-opacity="0.65"/>
+        </svg>`
+      },
+      subway: {
+        label: "地铁",
+        svg: `<svg viewBox="0 0 80 44" width="72" height="40" fill="none" stroke="currentColor" stroke-width="1.3">
+          <rect x="22" y="6" width="36" height="26" rx="6"/>
+          <path d="M22 19h36M30 6v13m20-13v13"/>
+          <circle cx="30" cy="26" r="2" stroke="#9e2a2b"/>
+          <circle cx="50" cy="26" r="2" stroke="#9e2a2b"/>
+          <path d="M26 32l-8 8m36-8l8 8M14 40h52"/>
+        </svg>`
+      },
+      bus: {
+        label: "公交",
+        svg: `<svg viewBox="0 0 80 44" width="72" height="40" fill="none" stroke="currentColor" stroke-width="1.3">
+          <rect x="12" y="10" width="46" height="22" rx="4"/>
+          <path d="M12 21h46M24 10v11m12-11v11m12-11v11"/>
+          <circle cx="22" cy="34" r="3.5" fill="#f6f1e7"/>
+          <circle cx="48" cy="34" r="3.5" fill="#f6f1e7"/>
+          <path d="M66 12v26M62 12h8v7h-8z" stroke="#9e2a2b"/>
+          <path d="M6 38h68"/>
+        </svg>`
+      },
+      restaurant: {
+        label: "餐厅",
+        svg: `<svg viewBox="0 0 80 44" width="72" height="40" fill="none" stroke="currentColor" stroke-width="1.3">
+          <path d="M20 22h40c0 10-8 16-20 16s-20-6-20-16z"/>
+          <path d="M16 22h48M28 38h24"/>
+          <path d="M31 16c0-3 2-4 2-7M40 16c0-3 2-4 2-7M49 16c0-3 2-4 2-7" stroke="#9e2a2b"/>
+          <path d="M58 12l10 10" stroke-opacity="0.7"/>
+        </svg>`
+      },
+      teahouse: {
+        label: "茶点",
+        svg: `<svg viewBox="0 0 80 44" width="72" height="40" fill="none" stroke="currentColor" stroke-width="1.3">
+          <path d="M18 22h28c0 8-5 13-14 13s-14-5-14-13z"/>
+          <path d="M46 24h5a4 4 0 0 1 0 8h-6M14 38h36"/>
+          <path d="M28 16c0-2 2-3 2-6M36 16c0-2 2-3 2-6" stroke="#9e2a2b"/>
+          <circle cx="60" cy="31" r="5"/>
+          <path d="M54 38h13"/>
+        </svg>`
+      },
+      hutong: {
+        label: "胡同",
+        svg: `<svg viewBox="0 0 80 44" width="72" height="40" fill="none" stroke="currentColor" stroke-width="1.3">
+          <path d="M6 40h68M16 40V20l24-11 24 11v20"/>
+          <path d="M12 22l28-13 28 13M33 40V27h14v13"/>
+          <circle cx="40" cy="18" r="2.5" stroke="#9e2a2b"/>
+        </svg>`
+      },
+      temple: {
+        label: "展馆",
+        svg: `<svg viewBox="0 0 80 44" width="72" height="40" fill="none" stroke="currentColor" stroke-width="1.3">
+          <path d="M10 40h60M18 40v-5h44v5M22 35v-7h36v7"/>
+          <path d="M16 28l24-7 24 7M20 21l20-7 20 7M25 14l15-8 15 8"/>
+          <line x1="40" y1="3" x2="40" y2="6" stroke="#9e2a2b"/>
+        </svg>`
+      },
+      lake: {
+        label: "湖景",
+        svg: `<svg viewBox="0 0 80 44" width="72" height="40" fill="none" stroke="currentColor" stroke-width="1.3">
+          <path d="M6 32c8-3 14-3 22 0s14 3 22 0 14-3 24 0"/>
+          <path d="M12 37c8-2 14-2 22 0s14 2 22 0 12-2 18 0" stroke-opacity="0.5"/>
+          <path d="M18 30c6-10 14-14 22-14s16 4 22 14"/>
+          <circle cx="58" cy="12" r="4" stroke="#9e2a2b"/>
+        </svg>`
+      },
+      hotel: {
+        label: "住宿",
+        svg: `<svg viewBox="0 0 80 44" width="72" height="40" fill="none" stroke="currentColor" stroke-width="1.3">
+          <path d="M12 38h56M16 38V18h48v20"/>
+          <path d="M16 27h48M22 27v-5h14v5"/>
+          <circle cx="26" cy="19" r="2.5"/>
+          <path d="M54 10v6" stroke="#9e2a2b"/>
+          <rect x="51" y="16" width="6" height="7" rx="2" stroke="#9e2a2b"/>
+        </svg>`
+      },
+      shop: {
+        label: "文创",
+        svg: `<svg viewBox="0 0 80 44" width="72" height="40" fill="none" stroke="currentColor" stroke-width="1.3">
+          <path d="M22 16h36l3 22H19l3-22z"/>
+          <path d="M31 16v-3a9 9 0 0 1 18 0v3"/>
+          <rect x="35" y="23" width="10" height="10" rx="1.5" stroke="#9e2a2b"/>
+        </svg>`
+      }
+    };
+
+    const STORAGE_KEY = "beijing_blank_flow_v1";
+
+    const defaultGuideData = { title: "", steps: [] };
+
+    class BeijingScrollFlow extends HTMLElement {
+      constructor() {
+        super();
+        this._data = null;
+        this._selectedBranch = {};
+        this._focusOnly = false;
+        this._editMode = false;
+        this._expandedInsertIdx = null;
+        this._confirmDeleteIdx = null;
+        this._lastDeleted = null;
+        this._undoTimer = null;
+        this._ro = null;
+      }
+
+      set data(val) {
+        this._data = JSON.parse(JSON.stringify(val));
+        this.render();
+      }
+
+      get data() {
+        return this._data;
+      }
+
+      set editMode(flag) {
+        this._editMode = Boolean(flag);
+        this._expandedInsertIdx = null;
+        this._confirmDeleteIdx = null;
+        this.render();
+      }
+
+      get editMode() {
+        return this._editMode;
+      }
+
+      set focusOnly(flag) {
+        this._focusOnly = Boolean(flag);
+        this.render();
+      }
+
+      get focusOnly() {
+        return this._focusOnly;
+      }
+
+      connectedCallback() {
+        this._ro = new ResizeObserver(() => this.drawLines());
+        this._ro.observe(this);
+      }
+
+      disconnectedCallback() {
+        if (this._ro) this._ro.disconnect();
+      }
+
+      saveState() {
+        const host = window.frameElement?.getRootNode().host;
+        if (host?.saveGuide) {
+          host.saveGuide({data: this._data, selectedBranch: this._selectedBranch});
+          return;
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            data: this._data,
+            selectedBranch: this._selectedBranch
+          }));
+        } catch (e) {}
+      }
+
+      loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (parsed?.data) {
+            this._data = parsed.data;
+            this._selectedBranch = parsed.selectedBranch || {};
+            return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      escapeAttr(str) {
+        return String(str ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+      }
+
+      render() {
+        if (!this._data) return;
+        const { title, steps } = this._data;
+
+        this.innerHTML = `
+          <div class="scroll-canvas ${this._editMode ? "is-edit-mode" : ""}">
+            <header class="scroll-header">
+              ${this._editMode
+                ? `<div class="paper-field-wrap" style="max-width:480px;margin:0 auto 12px;">
+                     <input class="paper-input paper-input-title" style="font-size:1.85rem;" aria-label="攻略标题" placeholder="攻略标题" data-root-field="title" value="${this.escapeAttr(title)}" />
+                   </div>`
+                : `<h1 class="scroll-title">${this.escapeAttr(title)}</h1>`
+              }
+            </header>
+
+            <svg class="flow-svg-layer" aria-hidden="true">
+              <defs>
+                <marker id="ink-arrow" viewBox="0 0 10 10" refX="7" refY="5"
+                  markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M 1 2 L 8 5 L 1 8" fill="none" stroke="rgba(148,137,126,0.65)" stroke-width="1.4" />
+                </marker>
+                <marker id="vermilion-arrow" viewBox="0 0 10 10" refX="7" refY="5"
+                  markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M 1 2 L 8 5 L 1 8" fill="none" stroke="#9e2a2b" stroke-width="1.6" />
+                </marker>
+              </defs>
+              <g class="lines-container"></g>
+            </svg>
+
+            <div class="flow-stages">
+              ${this._editMode ? this.renderInsertZone(-1) : ""}
+              ${steps.map((step, idx) => `
+                ${this.renderStage(step, idx)}
+                ${this._editMode ? this.renderInsertZone(idx) : ""}
+              `).join("")}
+            </div>
+
+            <footer class="scroll-footer-end">
+              <div class="footer-diamond"></div>
+              <div>全部行程节点已展示完毕</div>
+            </footer>
+          </div>
+        `;
+
+        this.renderAxisRail();
+        this.bindEvents();
+        this.autoResizeTextareas();
+        requestAnimationFrame(() => this.drawLines());
+      }
+
+      renderInsertZone(afterIdx) {
+        const isExpanded = this._expandedInsertIdx === afterIdx;
+        const label = afterIdx === -1 ? "+ 在最前插入节点" : "+ 新增节点";
+        return `
+          <div class="insert-rail-zone ${isExpanded ? "is-expanded" : ""}" data-zone-idx="${afterIdx}">
+            ${isExpanded
+              ? `<div class="insert-choice-group">
+                   <button class="insert-choice-btn" data-insert-after="${afterIdx}" data-insert-type="serial">＋ 常规行程节点</button>
+                   <button class="insert-choice-btn" data-insert-after="${afterIdx}" data-insert-type="branch">⑂ 二选一分支节点</button>
+                 </div>`
+              : `<button class="insert-trigger-pill" data-expand-insert="${afterIdx}">${label}</button>`
+            }
+          </div>
+        `;
+      }
+
+      renderIconPicker(currentIcon, stepIdx, branchIdx = null) {
+        return `
+          <div class="icon-picker-bar">
+            ${Object.entries(ETCHINGS).map(([key, item]) => `
+              <button type="button" class="icon-chip ${currentIcon === key ? "is-current" : ""}"
+                      data-pick-icon="${key}" data-step-idx="${stepIdx}"
+                      ${branchIdx !== null ? `data-branch-idx="${branchIdx}"` : ""}>
+                ${item.label}
+              </button>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      renderFloatingActions(idx, total) {
+        const isConfirming = this._confirmDeleteIdx === idx;
+        return `
+          <div class="floating-node-actions ${isConfirming ? "has-confirm" : ""}">
+            ${idx > 0 ? `<button type="button" class="icon-action-btn" data-move-step="${idx}" data-dir="-1" title="上移节点">↑</button>` : ""}
+            ${idx < total - 1 ? `<button type="button" class="icon-action-btn" data-move-step="${idx}" data-dir="1" title="下移节点">↓</button>` : ""}
+            ${isConfirming
+              ? `<button type="button" class="icon-action-btn is-confirming" data-confirm-del="${idx}">确认删除？</button>`
+              : `<button type="button" class="icon-action-btn is-danger" data-ask-del="${idx}" title="删除此节点">删除</button>`
+            }
+          </div>
+        `;
+      }
+
+      renderAxisRail() {
+        const rail = document.getElementById("axisRail");
+        if (!rail || !this._data) return;
+        rail.innerHTML = this._data.steps.map((step) => {
+          const name = step.shortName || step.title;
+          return `
+            <button class="rail-dot" data-target-id="${this.escapeAttr(step.id)}" aria-label="跳转至${this.escapeAttr(name)}">
+              <span class="rail-tooltip">${this.escapeAttr(name)}</span>
+            </button>
+          `;
+        }).join("");
+
+        rail.querySelectorAll(".rail-dot").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = this.querySelector(`.stage-row[data-step-id="${btn.dataset.targetId}"]`);
+            if (target) {
+              const top = target.getBoundingClientRect().top + window.scrollY - 96;
+              window.scrollTo({ top, behavior: "smooth" });
+            }
+          });
+        });
+      }
+
+      renderStage(step, idx) {
+        const total = this._data.steps.length;
+
+        if (step.type === "branch" && Array.isArray(step.branches)) {
+          const chosen = this._selectedBranch[step.id];
+          const focusCls = this._focusOnly && chosen ? "is-focus-only" : "";
+          return `
+            <section class="stage-row stage-branch ${focusCls}" data-step-idx="${idx}" data-step-id="${this.escapeAttr(step.id)}">
+              ${step.branches.map((b, bIdx) => {
+                const isSelected = chosen === b.id;
+                const isDimmed = chosen && !isSelected;
+                const iconObj = ETCHINGS[b.etching] || ETCHINGS.hutong;
+                return `
+                  <article class="node-editorial flow-node ${isSelected ? "is-selected" : ""} ${isDimmed ? "is-dimmed" : ""}"
+                           data-branch-id="${this.escapeAttr(b.id)}" data-active-path="${isSelected ? "1" : "0"}">
+                    ${this._editMode && bIdx === 1 ? this.renderFloatingActions(idx, total) : ""}
+
+                    <div class="node-anchor-top">
+                      <span class="node-pivot"></span>
+                      ${this._editMode
+                        ? `<div class="paper-field-wrap">
+                             <input class="paper-input paper-input-time" data-step-idx="${idx}" data-field="timeTag" value="${this.escapeAttr(step.timeTag)}" placeholder="时间段" />
+                           </div>`
+                        : `<span class="time-caption">${this.escapeAttr(step.timeTag)}</span>`
+                      }
+                    </div>
+
+                    ${this._editMode
+                      ? `<div class="paper-field-wrap" style="max-width:240px;margin:0 auto 4px;">
+                           <input class="paper-input" style="font-size:0.78rem;color:var(--ochre);font-weight:600;" data-step-idx="${idx}" data-branch-idx="${bIdx}" data-field="condition" value="${this.escapeAttr(b.condition)}" placeholder="分支条件（如：晴天推荐）" />
+                         </div>`
+                      : `<div class="branch-kicker">${this.escapeAttr(b.condition)}</div>`
+                    }
+
+                    <div class="landmark-etching">
+                      ${iconObj.svg}
+                      ${this._editMode ? this.renderIconPicker(b.etching || "hutong", idx, bIdx) : ""}
+                    </div>
+
+                    ${this._editMode
+                      ? `<div class="paper-field-wrap">
+                           <input class="paper-input paper-input-title" data-step-idx="${idx}" data-branch-idx="${bIdx}" data-field="title" value="${this.escapeAttr(b.title)}" placeholder="路线标题" />
+                         </div>
+                         <div class="paper-field-wrap">
+                           <textarea class="paper-textarea paper-textarea-desc" data-step-idx="${idx}" data-branch-idx="${bIdx}" data-field="summary" placeholder="补充路线详情、交通或美食推荐…">${this.escapeAttr(b.summary)}</textarea>
+                         </div>`
+                      : `<h2 class="node-heading">${this.escapeAttr(b.title)}</h2>
+                         <p class="node-desc">${this.escapeAttr(b.summary)}</p>`
+                    }
+
+                    <div class="branch-action-cue" data-pick-branch="${this.escapeAttr(b.id)}">
+                      ${isSelected ? "✓ 已设为默认主推路线" : "点击设为当前选择路线"}
+                    </div>
+                    <div class="node-anchor-bottom"></div>
+                  </article>
+                `;
+              }).join("")}
+            </section>
+          `;
+        }
+
+        const checklist = step.checklist || [];
+        const footnotes = step.footnotes || [];
+        const iconObj = ETCHINGS[step.etching] || ETCHINGS.palace;
+
+        return `
+          <section class="stage-row stage-serial" data-step-idx="${idx}" data-step-id="${this.escapeAttr(step.id)}">
+            <article class="node-editorial flow-node ${step.status === "active" ? "is-active" : ""}" data-active-path="1">
+              ${this._editMode ? this.renderFloatingActions(idx, total) : ""}
+
+              <div class="node-anchor-top">
+                <span class="node-pivot"></span>
+                ${this._editMode
+                  ? `<div class="paper-field-wrap">
+                       <input class="paper-input paper-input-time" data-step-idx="${idx}" data-field="timeTag" value="${this.escapeAttr(step.timeTag)}" placeholder="如：12:00 — 13:30 · 午餐" />
+                     </div>`
+                  : `<span class="time-caption">${this.escapeAttr(step.timeTag)}</span>`
+                }
+              </div>
+
+              <div class="landmark-etching">
+                ${iconObj.svg}
+                ${this._editMode ? this.renderIconPicker(step.etching || "palace", idx) : ""}
+              </div>
+
+              ${this._editMode
+                ? `<div class="paper-field-wrap">
+                     <input class="paper-input paper-input-title" data-step-idx="${idx}" data-field="title" value="${this.escapeAttr(step.title)}" placeholder="输入主事项名称（如：四季民福烤鸭店）" />
+                   </div>
+                   <div class="paper-field-wrap">
+                     <textarea class="paper-textarea paper-textarea-desc" data-step-idx="${idx}" data-field="summary" placeholder="补充具体攻略细节：点菜推荐、排队技巧、地铁出口、避坑提示…">${this.escapeAttr(step.summary)}</textarea>
+                   </div>`
+                : `<h2 class="node-heading">${this.escapeAttr(step.title)}</h2>
+                   <p class="node-desc">${this.escapeAttr(step.summary)}</p>`
+              }
+
+              <!-- 细节待办清单 -->
+              ${(checklist.length > 0 || this._editMode) ? `
+                <ul class="editorial-checklist">
+                  ${checklist.map((item, cIdx) => `
+                    <li class="${item.done ? "is-done" : ""}" data-cidx="${cIdx}">
+                      <span class="check-diamond"></span>
+                      ${this._editMode
+                        ? `<input class="paper-input" style="text-align:left;padding:2px 6px;font-size:0.84rem;" data-step-idx="${idx}" data-check-idx="${cIdx}" value="${this.escapeAttr(item.text)}" />
+                           <button type="button" class="check-del-btn" data-del-check="${idx}:${cIdx}" title="删除此条">×</button>`
+                        : `<span>${this.escapeAttr(item.text)}</span>`
+                      }
+                    </li>
+                  `).join("")}
+                  ${this._editMode ? `
+                    <li style="cursor:default;opacity:0.78;">
+                      <span class="check-diamond" style="border-style:dashed;"></span>
+                      <input class="paper-input" style="text-align:left;padding:2px 6px;font-size:0.82rem;" type="text" placeholder="新增一条细节备忘，按回车添加…" data-new-check="${idx}" />
+                    </li>
+                  ` : ""}
+                </ul>
+              ` : ""}
+
+              <!-- 标签亮点 -->
+              ${this._editMode
+                ? `<div class="paper-field-wrap" style="max-width:380px;margin:8px auto 0;">
+                     <input class="paper-input" style="font-size:0.78rem;color:var(--ink-muted);"
+                            data-step-idx="${idx}" data-field="footnotes"
+                            value="${this.escapeAttr(footnotes.join(" / "))}"
+                            placeholder="标签关键词（用 / 分隔，如：人均 150 / 提前排号）" />
+                   </div>`
+                : (footnotes.length > 0 ? `
+                    <div class="editorial-footnotes">
+                      ${footnotes.map((fn) => `<span>${this.escapeAttr(fn)}</span>`).join("")}
+                    </div>
+                  ` : "")
+              }
+
+              <div class="node-anchor-bottom"></div>
+            </article>
+          </section>
+        `;
+      }
+
+      autoResizeTextareas() {
+        this.querySelectorAll(".paper-textarea").forEach((ta) => {
+          ta.style.height = "auto";
+          ta.style.height = ta.scrollHeight + "px";
+        });
+      }
+
+      bindEvents() {
+        // 根标题
+        this.querySelectorAll("[data-root-field]").forEach((el) => {
+          el.addEventListener("input", () => {
+            this._data[el.dataset.rootField] = el.value;
+            this.saveState();
+          });
+        });
+
+        // 文本输入同步 + 自适应高度
+        this.querySelectorAll("[data-step-idx][data-field]").forEach((el) => {
+          el.addEventListener("input", () => {
+            if (el.tagName === "TEXTAREA") {
+              el.style.height = "auto";
+              el.style.height = el.scrollHeight + "px";
+            }
+            const sIdx = Number(el.dataset.stepIdx);
+            const field = el.dataset.field;
+            const bIdx = el.dataset.branchIdx;
+            if (bIdx !== undefined) {
+              this._data.steps[sIdx].branches[Number(bIdx)][field] = el.value;
+            } else if (field === "footnotes") {
+              this._data.steps[sIdx].footnotes = el.value.split("/").map((s) => s.trim()).filter(Boolean);
+            } else {
+              this._data.steps[sIdx][field] = el.value;
+              if (field === "title") {
+                this._data.steps[sIdx].shortName = el.value.slice(0, 8);
+              }
+            }
+            this.saveState();
+            requestAnimationFrame(() => this.drawLines());
+          });
+        });
+
+        // 可视化图标选择
+        this.querySelectorAll("[data-pick-icon]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const sIdx = Number(btn.dataset.stepIdx);
+            const bIdx = btn.dataset.branchIdx;
+            const iconKey = btn.dataset.pickIcon;
+            if (bIdx !== undefined) {
+              this._data.steps[sIdx].branches[Number(bIdx)].etching = iconKey;
+            } else {
+              this._data.steps[sIdx].etching = iconKey;
+            }
+            this.saveState();
+            this.render();
+          });
+        });
+
+        // 清单增删改
+        this.querySelectorAll("[data-check-idx]").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            const sIdx = Number(inp.dataset.stepIdx);
+            const cIdx = Number(inp.dataset.checkIdx);
+            this._data.steps[sIdx].checklist[cIdx].text = inp.value;
+            this.saveState();
+          });
+        });
+
+        this.querySelectorAll("[data-del-check]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const [sIdx, cIdx] = btn.dataset.delCheck.split(":").map(Number);
+            this._data.steps[sIdx].checklist.splice(cIdx, 1);
+            this.saveState();
+            this.render();
+          });
+        });
+
+        this.querySelectorAll("[data-new-check]").forEach((inp) => {
+          inp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && inp.value.trim()) {
+              const sIdx = Number(inp.dataset.newCheck);
+              if (!this._data.steps[sIdx].checklist) this._data.steps[sIdx].checklist = [];
+              this._data.steps[sIdx].checklist.push({ text: inp.value.trim(), done: false });
+              this.saveState();
+              this.render();
+            }
+          });
+        });
+
+        if (!this._editMode) {
+          this.querySelectorAll(".editorial-checklist li").forEach((li) => {
+            li.addEventListener("click", () => {
+              const sIdx = Number(li.closest(".stage-row").dataset.stepIdx);
+              const cIdx = Number(li.dataset.cidx);
+              const target = this._data.steps[sIdx]?.checklist?.[cIdx];
+              if (target) {
+                target.done = !target.done;
+                li.classList.toggle("is-done", target.done);
+                this.saveState();
+              }
+            });
+          });
+        }
+
+        // 分支选择
+        this.querySelectorAll("[data-pick-branch]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const stepId = btn.closest(".stage-row").dataset.stepId;
+            const branchId = btn.dataset.pickBranch;
+            this._selectedBranch[stepId] = this._selectedBranch[stepId] === branchId ? null : branchId;
+            this.saveState();
+            this.render();
+          });
+        });
+
+        // 节点上移 / 下移（带 FLIP 平滑过渡）
+        this.querySelectorAll("[data-move-step]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.moveStep);
+            const dir = Number(btn.dataset.dir);
+            const target = idx + dir;
+            const arr = this._data.steps;
+            if (target < 0 || target >= arr.length) return;
+
+            const oldPositions = new Map();
+            this.querySelectorAll(".stage-row").forEach((row) => {
+              oldPositions.set(row.dataset.stepId, row.getBoundingClientRect().top);
+            });
+
+            [arr[idx], arr[target]] = [arr[target], arr[idx]];
+            this._confirmDeleteIdx = null;
+            this.saveState();
+            this.render();
+
+            this.querySelectorAll(".stage-row").forEach((row) => {
+              const oldTop = oldPositions.get(row.dataset.stepId);
+              if (oldTop !== undefined) {
+                const deltaY = oldTop - row.getBoundingClientRect().top;
+                if (deltaY !== 0) {
+                  row.style.transform = `translateY(${deltaY}px)`;
+                  row.style.transition = "none";
+                  requestAnimationFrame(() => {
+                    row.style.transition = "transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)";
+                    row.style.transform = "";
+                  });
+                }
+              }
+            });
+          });
+        });
+
+        // 删除节点：两步防误触 + 动画退场 + 撤销支持
+        this.querySelectorAll("[data-ask-del]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            this._confirmDeleteIdx = Number(btn.dataset.askDel);
+            this.render();
+          });
+        });
+
+        this.querySelectorAll("[data-confirm-del]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const idx = Number(btn.dataset.confirmDel);
+            const rowEl = this.querySelector(`.stage-row[data-step-idx="${idx}"]`);
+            const removedStep = this._data.steps[idx];
+
+            const finishRemove = () => {
+              this._lastDeleted = { idx, step: removedStep };
+              this._data.steps.splice(idx, 1);
+              this._confirmDeleteIdx = null;
+              this.saveState();
+              this.render();
+              this.showUndoToast(removedStep.title);
+            };
+
+            if (rowEl) {
+              rowEl.classList.add("is-removing");
+              setTimeout(finishRemove, 280);
+            } else {
+              finishRemove();
+            }
+          });
+        });
+
+        // 展开插入浮层
+        this.querySelectorAll("[data-expand-insert]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            this._expandedInsertIdx = Number(btn.dataset.expandInsert);
+            this.render();
+          });
+        });
+
+        // 执行插入新节点并自动聚焦标题输入框
+        this.querySelectorAll("[data-insert-after]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const afterIdx = Number(btn.dataset.insertAfter);
+            const type = btn.dataset.insertType;
+            const newId = "step-" + Date.now();
+            const newItem = type === "branch"
+              ? {
+                  id: newId,
+                  shortName: "待选分支",
+                  timeTag: "时段待定 · 约 2 小时",
+                  title: "分支路线二选一",
+                  type: "branch",
+                  branches: [
+                    {
+                      id: newId + "-a",
+                      shortLabel: "备选方案 A",
+                      condition: "方案 A · 逛吃路线",
+                      title: "备选探店 / 景点 A",
+                      summary: "点击补充推荐菜品、必逛点位或交通方式。",
+                      etching: "restaurant"
+                    },
+                    {
+                      id: newId + "-b",
+                      shortLabel: "备选方案 B",
+                      condition: "方案 B · 休闲路线",
+                      title: "备选探店 / 景点 B",
+                      summary: "点击补充备选去处与亮点说明。",
+                      etching: "teahouse"
+                    }
+                  ]
+                }
+              : {
+                  id: newId,
+                  shortName: "新增环节",
+                  timeTag: "12:00 — 13:30 · 午餐与小憩",
+                  title: "新增待吃 / 待逛主事项",
+                  type: "serial",
+                  status: "pending",
+                  summary: "点击补充具体细节：推荐招牌菜、排队贴士、地铁公交站名或顺路打卡点。",
+                  checklist: [],
+                  footnotes: ["顺路打卡"],
+                  etching: "restaurant"
+                };
+
+            const insertPos = afterIdx + 1;
+            this._data.steps.splice(insertPos, 0, newItem);
+            this._expandedInsertIdx = null;
+            this.saveState();
+            this.render();
+
+            const newTitleInput = this.querySelector(`.stage-row[data-step-idx="${insertPos}"] .paper-input-title`);
+            if (newTitleInput) {
+              newTitleInput.focus();
+              newTitleInput.select();
+            }
+          });
+        });
+      }
+
+      showUndoToast(title) {
+        const toast = document.getElementById("undoToast");
+        const text = document.getElementById("undoText");
+        if (!toast || !text) return;
+        text.textContent = `已删除「${title || "行程节点"}」`;
+        toast.classList.add("is-visible");
+        clearTimeout(this._undoTimer);
+        this._undoTimer = setTimeout(() => {
+          toast.classList.remove("is-visible");
+        }, 5000);
+      }
+
+      undoLastDelete() {
+        if (!this._lastDeleted) return;
+        const { idx, step } = this._lastDeleted;
+        this._data.steps.splice(idx, 0, step);
+        this._lastDeleted = null;
+        this.saveState();
+        this.render();
+        document.getElementById("undoToast")?.classList.remove("is-visible");
+      }
+
+      drawLines() {
+        const canvas = this.querySelector(".scroll-canvas");
+        const group = this.querySelector(".lines-container");
+        if (!canvas || !group) return;
+
+        const base = canvas.getBoundingClientRect();
+        const rows = Array.from(this.querySelectorAll(".stage-row"));
+        let svgMarkup = "";
+
+        const getPoint = (nodeEl, selector) => {
+          const target = nodeEl.querySelector(selector) || nodeEl;
+          const r = target.getBoundingClientRect();
+          return {
+            x: r.left - base.left + r.width / 2,
+            y: r.top - base.top + r.height / 2
+          };
+        };
+
+        const drawBezier = (p1, p2, active) => {
+          if (p1.x === 0 && p1.y === 0) return "";
+          const startY = p1.y + 8;
+          const endY = p2.y - 13;
+          const midY = (startY + endY) / 2;
+          const stroke = active ? "#9e2a2b" : "rgba(148, 137, 126, 0.42)";
+          const width = active ? "1.65" : "1.1";
+          const dash = active ? "" : `stroke-dasharray="4 4"`;
+          const marker = active ? "url(#vermilion-arrow)" : "url(#ink-arrow)";
+
+          return `<path d="M ${p1.x} ${startY} C ${p1.x} ${midY}, ${p2.x} ${midY}, ${p2.x} ${endY}"
+            fill="none" stroke="${stroke}" stroke-width="${width}" ${dash}
+            marker-end="${marker}" />`;
+        };
+
+        for (let i = 0; i < rows.length - 1; i++) {
+          const curr = Array.from(rows[i].querySelectorAll(".flow-node")).filter((el) => el.offsetParent !== null);
+          const next = Array.from(rows[i + 1].querySelectorAll(".flow-node")).filter((el) => el.offsetParent !== null);
+
+          curr.forEach((c) => {
+            const p1 = getPoint(c, ".node-anchor-bottom");
+            const cActive = c.dataset.activePath === "1";
+            next.forEach((n) => {
+              const p2 = getPoint(n, ".node-pivot");
+              const nActive = n.dataset.activePath === "1";
+              svgMarkup += drawBezier(p1, p2, cActive && nActive);
+            });
+          });
+        }
+
+        group.innerHTML = svgMarkup;
+      }
+    }
+
+    customElements.define("beijing-scroll-flow", BeijingScrollFlow);
+
+    const flowEl = document.getElementById("scrollFlow");
+    for (const type of ["click", "beforeinput", "input", "keydown"]) {
+      document.addEventListener(type, event => {
+        if (type === "keydown" && event.key !== "Enter") return;
+        const control = event.target.closest("button, input, textarea, [data-pick-branch], .editorial-checklist li");
+        if (!control || control.closest("#axisRail")) return;
+        const auth = window.parent.journalAuth;
+        if (auth?.valid()) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        auth?.require().then(ok => {
+          if (!ok || !control.isConnected) return;
+          if (type === "click") control.click();
+          else control.focus();
+        });
+      }, true);
+    }
+    if (!flowEl.loadSavedState()) {
+      flowEl.data = defaultGuideData;
+    } else {
+      flowEl.render();
+    }
+
+    // 点击空白处收起插入菜单与删除确认
+    document.addEventListener("click", () => {
+      if (flowEl._expandedInsertIdx !== null || flowEl._confirmDeleteIdx !== null) {
+        flowEl._expandedInsertIdx = null;
+        flowEl._confirmDeleteIdx = null;
+        flowEl.render();
+      }
+    });
+
+    document.getElementById("btnUndoDelete").addEventListener("click", () => {
+      flowEl.undoLastDelete();
+    });
+
+  </script>
+</body>
+</html>

@@ -14,6 +14,16 @@
   const persist=()=>{try{localStorage.setItem(metaKey,JSON.stringify(meta))}catch{message.textContent='本地存储不可用，请勿关闭页面'}};
   const localSave=save;
   save=function(){localSave();edit++;meta.dirty=true;persist();message.textContent=navigator.onLine?'修改待同步':'离线编辑中';clearTimeout(timer);timer=setTimeout(sync,700)};
+  if (document.querySelector('beijing-scroll-guide') && !data.guide) {
+    try {
+      const legacy = JSON.parse(localStorage.getItem('beijing_blank_flow_v1'));
+      if (Array.isArray(legacy?.data?.steps)) {
+        data.guide = legacy;
+        save();
+        if (JSON.parse(localStorage.getItem(key))?.guide) localStorage.removeItem('beijing_blank_flow_v1');
+      }
+    } catch {}
+  }
   function apply(remote){const position=scrollY;data=remote.data;localSave();meta.dirty=false;persist();render();scrollTo({top:position,behavior:'instant'})}
   async function sync(){
     if(busy||!window.journalAuth.valid())return;
