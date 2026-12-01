@@ -793,18 +793,7 @@
       color: var(--vermilion);
     }
 
-    .branch-action-cue {
-      margin-top: 10px;
-      font-size: 0.76rem;
-      letter-spacing: 0.04em;
-      color: var(--ink-muted);
-      cursor: pointer;
-    }
-
-    .node-editorial.is-selected .branch-action-cue {
-      color: var(--vermilion);
-      font-weight: 600;
-    }
+    button.node-pivot { padding: 0; cursor: pointer; }
 
     .node-anchor-bottom {
       height: 1px;
@@ -932,19 +921,20 @@
       .node-editorial, .stage-branch .node-editorial { padding: 9px 10px; min-width: 0; overflow-wrap: anywhere; }
       .node-anchor-top { margin-bottom: 4px; }
       .time-caption { margin-top: 3px; }
-      .scroll-canvas:not(.is-edit-mode) .landmark-etching { position: absolute; top: 8px; left: 6px; margin: 0; }
+      .scroll-canvas:not(.is-edit-mode) .landmark-etching { margin: 4px auto; }
       .landmark-etching svg { width: 34px; height: 22px; }
-      .scroll-canvas:not(.is-edit-mode) .node-anchor-top { max-width: calc(100% - 80px); }
+      .scroll-canvas:not(.is-edit-mode) .node-anchor-top { max-width: 100%; }
       .scroll-canvas:not(.is-edit-mode) .stage-branch .node-anchor-top { display: flex; max-width: 100%; }
-      .scroll-canvas:not(.is-edit-mode) .stage-branch .landmark-etching { position: static; }
       .node-heading { font-size: 1.08rem; margin-bottom: 4px; }
       .node-desc { line-height: 1.5; margin-bottom: 4px; }
       .editorial-checklist { margin-top: 5px; padding-top: 5px; gap: 4px; }
       .scroll-canvas:not(.is-edit-mode) .editorial-checklist {
-        align-items: center;
+        width: fit-content;
+        max-width: 100%;
+        align-items: flex-start;
       }
       .editorial-checklist li { max-width: 100%; }
-      .editorial-footnotes, .branch-action-cue { margin-top: 4px; }
+      .editorial-footnotes { margin-top: 4px; }
       .insert-rail-zone { margin: 0; min-height: 32px; }
       .is-edit-mode .flow-stages { gap: 6px; }
       .floating-node-actions { position: static; display: flex; width: fit-content; margin: 0 0 4px auto; }
@@ -1289,11 +1279,14 @@
                 const iconObj = ETCHINGS[b.etching] || ETCHINGS.hutong;
                 return `
                   <article class="node-editorial flow-node ${isSelected ? "is-selected" : ""} ${isDimmed ? "is-dimmed" : ""}"
+                           ${this._editMode ? "" : `data-pick-branch="${this.escapeAttr(b.id)}"`}
                            data-branch-id="${this.escapeAttr(b.id)}" data-active-path="${isSelected ? "1" : "0"}">
                     ${this._editMode && bIdx === 1 ? this.renderFloatingActions(idx, total) : ""}
 
                     <div class="node-anchor-top">
-                      <span class="node-pivot"></span>
+                      ${this._editMode
+                        ? `<button type="button" class="node-pivot" data-pick-branch="${this.escapeAttr(b.id)}" aria-label="选择路线" aria-pressed="${isSelected}"></button>`
+                        : '<span class="node-pivot"></span>'}
                       ${this._editMode
                         ? `<div class="paper-field-wrap">
                              <input class="paper-input paper-input-time" data-step-idx="${idx}" data-field="timeTag" value="${this.escapeAttr(step.timeTag)}" placeholder="时间段" />
@@ -1325,9 +1318,6 @@
                          <p class="node-desc">${this.escapeAttr(b.summary)}</p>`
                     }
 
-                    <div class="branch-action-cue" data-pick-branch="${this.escapeAttr(b.id)}">
-                      ${isSelected ? "✓ 已设为默认主推路线" : "点击设为当前选择路线"}
-                    </div>
                     <div class="node-anchor-bottom"></div>
                   </article>
                 `;
@@ -1758,6 +1748,7 @@
         const control = event.target.closest("button, input, textarea, [data-pick-branch], .editorial-checklist li");
         if (!control || control.closest("#axisRail")) return;
         const auth = window.parent.journalAuth;
+        if (!auth && window.parent === window && control.matches("[data-pick-branch]")) return;
         if (auth?.valid()) return;
         event.preventDefault();
         event.stopImmediatePropagation();
