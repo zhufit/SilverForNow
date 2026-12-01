@@ -284,17 +284,19 @@
     /* 节点入场与退场动效 */
     .stage-row {
       position: relative;
-      animation: stageEnter 0.55s var(--ease-out-expo) both;
+    }
+
+    .stage-placeholder { min-height: 180px; }
+    @media (prefers-reduced-motion: no-preference) {
+      .stage-row.is-entering { animation: stageEnter 360ms ease-out both; }
     }
 
     @keyframes stageEnter {
       from {
         opacity: 0;
-        transform: translateY(16px) scale(0.985);
       }
       to {
         opacity: 1;
-        transform: translateY(0) scale(1);
       }
     }
 
@@ -490,6 +492,7 @@
     }
 
     .node-desc {
+      white-space: pre-wrap;
       margin: 0 auto 14px;
       max-width: 490px;
       font-size: 0.92rem;
@@ -1118,6 +1121,7 @@
       }
 
       disconnectedCallback() {
+        this._stageObserver?.disconnect();
         if (this._ro) this._ro.disconnect();
       }
 
@@ -1155,7 +1159,9 @@
 
       render() {
         if (!this._data) return;
+        this._stageObserver?.disconnect();
         const { title, steps } = this._data;
+        const lazy = !this._editMode && "IntersectionObserver" in window;
 
         this.innerHTML = `
           <div class="scroll-canvas ${this._editMode ? "is-edit-mode" : ""}">
@@ -1185,7 +1191,7 @@
             <div class="flow-stages">
               ${this._editMode ? this.renderInsertZone(-1) : ""}
               ${steps.map((step, idx) => `
-                ${this.renderStage(step, idx)}
+                ${lazy ? `<section class="stage-row stage-placeholder" data-step-idx="${idx}" data-step-id="${this.escapeAttr(step.id)}"></section>` : this.renderStage(step, idx)}
                 ${this._editMode ? this.renderInsertZone(idx) : ""}
               `).join("")}
             </div>
@@ -1199,6 +1205,22 @@
 
         this.renderAxisRail();
         this.bindEvents();
+        if (lazy) {
+          this._stageObserver = new IntersectionObserver(entries => {
+            for (const { target, isIntersecting } of entries) {
+              if (!isIntersecting || !this.contains(target)) continue;
+              this._stageObserver.unobserve(target);
+              const idx = Number(target.dataset.stepIdx);
+              target.insertAdjacentHTML("beforebegin", this.renderStage(steps[idx], idx));
+              const row = target.previousElementSibling;
+              target.remove();
+              row.classList.add("is-entering");
+              this.bindNodeActions(row);
+            }
+            this.drawLines();
+          }, { rootMargin: "64px 0px" });
+          this.querySelectorAll(".stage-placeholder").forEach(row => this._stageObserver.observe(row));
+        }
         this.autoResizeTextareas();
         requestAnimationFrame(() => this.drawLines());
       }
@@ -1416,6 +1438,45 @@
         });
       }
 
+      bindNodeActions(root) {
+        if (!this._editMode) {
+          root.querySelectorAll(".editorial-checklist li").forEach((li) => {
+            li.addEventListener("click", () => {
+              const sIdx = Number(li.closest(".stage-row").dataset.stepIdx);
+              const cIdx = Number(li.dataset.cidx);
+              const target = this._data.steps[sIdx]?.checklist?.[cIdx];
+              if (target) {
+                target.done = !target.done;
+                li.classList.toggle("is-done", target.done);
+                this.saveState();
+              }
+            });
+          });
+        }
+
+        // 分支选择
+        root.querySelectorAll("[data-pick-branch]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const row = btn.closest(".stage-row");
+            const stepId = row.dataset.stepId;
+            const branchId = btn.dataset.pickBranch;
+            const chosen = this._selectedBranch[stepId] === branchId ? null : branchId;
+            this._selectedBranch[stepId] = chosen;
+            row.classList.toggle("is-focus-only", this._focusOnly && !!chosen);
+            for (const card of row.querySelectorAll("[data-branch-id]")) {
+              const selected = card.dataset.branchId === chosen;
+              card.classList.toggle("is-selected", selected);
+              card.classList.toggle("is-dimmed", !!chosen && !selected);
+              card.dataset.activePath = selected ? "1" : "0";
+              card.querySelector("button.node-pivot")?.setAttribute("aria-pressed", String(selected));
+            }
+            this.saveState();
+            this.drawLines();
+          });
+        });
+      }
+
       bindEvents() {
         // 根标题
         this.querySelectorAll("[data-root-field]").forEach((el) => {
@@ -1498,42 +1559,7 @@
           });
         });
 
-        if (!this._editMode) {
-          this.querySelectorAll(".editorial-checklist li").forEach((li) => {
-            li.addEventListener("click", () => {
-              const sIdx = Number(li.closest(".stage-row").dataset.stepIdx);
-              const cIdx = Number(li.dataset.cidx);
-              const target = this._data.steps[sIdx]?.checklist?.[cIdx];
-              if (target) {
-                target.done = !target.done;
-                li.classList.toggle("is-done", target.done);
-                this.saveState();
-              }
-            });
-          });
-        }
-
-        // 分支选择
-        this.querySelectorAll("[data-pick-branch]").forEach((btn) => {
-          btn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            const row = btn.closest(".stage-row");
-            const stepId = row.dataset.stepId;
-            const branchId = btn.dataset.pickBranch;
-            const chosen = this._selectedBranch[stepId] === branchId ? null : branchId;
-            this._selectedBranch[stepId] = chosen;
-            row.classList.toggle("is-focus-only", this._focusOnly && !!chosen);
-            for (const card of row.querySelectorAll("[data-branch-id]")) {
-              const selected = card.dataset.branchId === chosen;
-              card.classList.toggle("is-selected", selected);
-              card.classList.toggle("is-dimmed", !!chosen && !selected);
-              card.dataset.activePath = selected ? "1" : "0";
-              card.querySelector("button.node-pivot")?.setAttribute("aria-pressed", String(selected));
-            }
-            this.saveState();
-            this.drawLines();
-          });
-        });
+        this.bindNodeActions(this);
 
         // 节点上移 / 下移（带 FLIP 平滑过渡）
         this.querySelectorAll("[data-move-step]").forEach((btn) => {
