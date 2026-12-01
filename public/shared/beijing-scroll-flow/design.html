@@ -918,6 +918,8 @@
     }
 
     @media (max-width: 720px) {
+      .stage-row { animation: none; }
+      .scroll-canvas :is(input.paper-input, textarea.paper-textarea) { font-size: max(16px, 1em) !important; }
       .scroll-canvas { padding: 12px 12px 28px; }
       .scroll-header { margin-bottom: 12px; }
       .scroll-header:has(.scroll-title:empty) { display: none; }
@@ -1651,7 +1653,7 @@
             this.render();
 
             const newTitleInput = this.querySelector(`.stage-row[data-step-idx="${insertPos}"] .paper-input-title`);
-            if (newTitleInput) {
+            if (newTitleInput && !matchMedia("(pointer: coarse)").matches && e.pointerType !== "touch") {
               newTitleInput.focus();
               newTitleInput.select();
             }
@@ -1736,6 +1738,11 @@
     customElements.define("beijing-scroll-flow", BeijingScrollFlow);
 
     const flowEl = document.getElementById("scrollFlow");
+    document.addEventListener("pointerdown", event => {
+      if (event.target.matches("input, textarea") && !window.parent.journalAuth?.valid()) {
+        event.preventDefault();
+      }
+    }, true);
     for (const type of ["click", "beforeinput", "input", "keydown"]) {
       document.addEventListener(type, event => {
         if (type === "keydown" && event.key !== "Enter") return;
