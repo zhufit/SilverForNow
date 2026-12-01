@@ -1,7 +1,7 @@
 // Regenerate after adding/removing a public runtime asset.
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../public');
-const assets=['./shared/beijing-scroll-flow/design.html','./','./index.html','./moving/','./beijing/','./shared/precache.js'];
+const assets=['./shared/scroll-guide/design.html','./','./index.html','./moving/','./beijing/','./shared/precache.js'];
 function collect(directory=''){
  for(const entry of fs.readdirSync(path.join(root,directory),{withFileTypes:true})){
   const file=path.posix.join(directory,entry.name);

@@ -14,7 +14,7 @@
   const persist=()=>{try{localStorage.setItem(metaKey,JSON.stringify(meta))}catch{message.textContent='本地存储不可用，请勿关闭页面'}};
   const localSave=save;
   save=function(){localSave();edit++;meta.dirty=true;persist();message.textContent=navigator.onLine?'修改待同步':'离线编辑中';clearTimeout(timer);timer=setTimeout(sync,700)};
-  if (document.querySelector('beijing-scroll-guide') && !data.guide) {
+  if (document.querySelector('scroll-guide[data-legacy-beijing]') && !data.guide) {
     try {
       const legacy = JSON.parse(localStorage.getItem('beijing_blank_flow_v1'));
       if (Array.isArray(legacy?.data?.steps)) {

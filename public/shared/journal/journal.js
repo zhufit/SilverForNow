@@ -17,6 +17,10 @@ document.querySelectorAll('[data-add]').forEach(button=>{
 });
 function valid(d){return d&&['food','place'].every(k=>Array.isArray(d[k])&&d[k].length<=1000&&d[k].every(x=>x&&typeof x.title==='string'&&x.title.length<=200&&typeof x.done==='boolean'))}
 try{const saved=localStorage.getItem(key);if(saved){const parsed=JSON.parse(saved);if(!valid(parsed))throw Error();data=parsed}}catch{status.textContent='无法读取本地记录，请导入备份'}
+window.journalGuideStore = {
+  read: () => data.guide,
+  write(guide) { data.guide = guide; save(); }
+};
 function save(){try{localStorage.setItem(key,JSON.stringify(data));status.textContent='已保存在此设备'}catch{status.textContent='保存失败，请导出备份'}count()}
 function count(){const all=[...data.food,...data.place];document.querySelector('#count').textContent=`${all.length} 份期待 · 已遇见 ${all.filter(x=>x.done).length} 份`}
 const deleteDialog=document.createElement('dialog');
@@ -60,7 +64,7 @@ function removeItem(row,lane,item){
 }
 const expandedItems=new WeakSet();
 function render(){
-  document.querySelector('beijing-scroll-guide')?.refreshGuide();
+  document.querySelector('scroll-guide')?.refreshGuide();
   metricsDirty=true;
   for(const lane of ['food','place']){
     const root=document.getElementById(lane);root.replaceChildren();

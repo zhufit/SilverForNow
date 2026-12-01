@@ -1,15 +1,18 @@
 (() => {
   const designUrl = new URL("./design.html", document.currentScript.src);
 
-  class BeijingGuide extends HTMLElement {
+  class ScrollGuide extends HTMLElement {
     get guideState() {
-      return data.guide;
+      if (window.journalGuideStore) return window.journalGuideStore.read();
+      try { return JSON.parse(localStorage.getItem(this.storageKey)); } catch { return null; }
     }
+
+    get storageKey() { return "scroll-guide:" + location.pathname; }
 
     saveGuide(state) {
       if (!window.journalAuth.valid()) return;
-      data.guide = structuredClone(state);
-      save();
+      if (window.journalGuideStore) window.journalGuideStore.write(structuredClone(state));
+      else localStorage.setItem(this.storageKey, JSON.stringify(state));
     }
 
     refreshGuide() {
@@ -32,14 +35,15 @@
       style.textContent = `
         :host { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 100; }
         button { font: inherit; cursor: pointer; }
-        .launcher { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #843d34; color: white; box-shadow: 0 4px 16px #39201940; }
+        .launcher { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 68%); color: #35443f; backdrop-filter: blur(12px); box-shadow: 0 4px 16px #39201940; }
+        .amap-dialog:not(.has-map) { background: rgb(255 255 255 / 68%); }
         .amap-dialog[open] { display: flex; flex-direction: column; }
         .guide-actions { display: flex; justify-content: flex-end; padding: 2px 8px; }
         .guide-actions button { min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #662d25; }
         .amap-dialog iframe { position: static; flex: 1; min-height: 0; height: auto; border-radius: 0; background: transparent; }
       `;
       const frame = document.createElement("iframe");
-      frame.title = "北京中轴线一日文化攻略";
+      frame.title = "行程攻略";
       const launcher = document.createElement("button");
       launcher.type = "button";
       launcher.className = "launcher";
@@ -97,5 +101,5 @@
     }
   }
 
-  customElements.define("beijing-scroll-guide", BeijingGuide);
+  customElements.define("scroll-guide", ScrollGuide);
 })();
